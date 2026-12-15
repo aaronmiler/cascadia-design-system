@@ -1,0 +1,12 @@
+{
+  "name": "cascadia-design-system",
+  "private": true,
+  "scripts": {
+    "format": "prettier --write \"**/*.{css,html,js,json}\"",
+    "format:check": "prettier --check \"**/*.{css,html,js,json}\""
+  },
+  "devDependencies": {
+    "prettier": "^3.9.9"
+  },
+  "packageManager": "yarn@1.22.22"
+}

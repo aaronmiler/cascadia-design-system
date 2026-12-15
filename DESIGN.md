@@ -1,420 +1,294 @@
 # Cascadia Design System
 
-## 1. Visual identity
+A design system for small web apps. Pacific Northwest ground (place names, topo maps, the PNW palette) with motorsport livery and a control-room feel on top. It grew out of a set of household apps; anyone can use it (MIT). Two modes, both required for every app:
 
-Cascadia is a design system rooted in the Pacific Northwest. The palette comes from the Cascadia Doug Flag (forest green, deep blue, white), the Oregon state flag (navy, gold), and the Portland city flag (green, blue, yellow). These are identity colors, not decorative ones.
+- **Dusk**: dark (`data-theme="dark"`)
+- **Dawn**: light (no `data-theme`)
+- `data-theme="auto"` follows the system. This is the default for every app; each app also offers a toggle that remembers the choice.
 
-Cascadia is a **foundation, not a personality**. It gives a collection of apps connective tissue — shared tokens, components, and rules — while each app carries its own accent and layers its own feel on top (see Section 10, Extending Cascadia). Think of a well-run Portland coffee shop: intentional without being precious, warm without being cluttered.
+Dusk and Dawn are display names, for docs and toggles. In code the values stay `dark`, `light` and `auto`.
 
-**Typography** uses **Inter** — one family, three weights:
-- **300** (Light): display headings only
-- **400** (Regular): body text, inputs
-- **500** (Medium): UI labels, emphasis, card titles
+This file is the rulebook. To put an app on it, start at **Turning it on** below. The demo is `index.html`, online at https://aaronmiler.github.io/cascadia-design-system/ (to try unpushed changes, serve the folder locally with any static server).
 
-**Core constraints:**
-- Forest green (`#00573F`) is always the primary brand color
-- Border-radius stays between 6px and 8px (except pills at 9999px)
-- Maximum font weight is 500 — never use 600, 700, or bold
-- Sentence case everywhere — never uppercase (except table headers)
-- Line-heights are generous: 1.50 minimum for readable text, 1.65 for body
-- Every app gets one accent color from the palette (see Section 9)
-- Components read **semantic tokens** (`--color-*`), never raw palette values
+## Files
 
-## 2. Color palette
+| File                    | What it is                                                                                                                                                                                  |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cascadia.css`          | The stylesheet: tokens, both modes, every component.                                                                                                                                        |
+| `fonts/`                | Inter, Saira Condensed (600, 700), JetBrains Mono. Self-hosted, latin subset. Keep next to `cascadia.css`.                                                                                  |
+| `tailwind/cascadia.css` | Tailwind v4 `@theme` mapping onto the same variables.                                                                                                                                       |
+| `maps/`                 | The demo's map textures (`demo-<motif>.svg`), black on transparent and tinted by CSS. Draw an app's own with `tools/maps.py`.                                                               |
+| `tools/`                | Design-time utilities, not shipped to apps. `maps.py` draws maps from a motif and a seed; `contrast.py` checks every token pair in both modes and must pass before shipping a color change. |
+| `index.html`            | Live demo: every component, switchable by mode, identity color and map. Online at https://aaronmiler.github.io/cascadia-design-system/.                                                     |
 
-### Primary brand
-| Name | Hex | Role |
-|------|-----|------|
-| Cascadia Green | `#00573F` | Navigation, headers, structural brand. Never use for interactive surfaces. |
-| Cascadia Blue | `#002B5C` | Secondary brand, dark surfaces, depth |
-| Cascadia Snow | `#F8FAFB` | Primary page background |
-
-### Warm accents (flag-derived)
-| Name | Hex | Role |
-|------|-----|------|
-| Oregon Gold | `#E4A520` | Default interactive accent — buttons, highlights |
-| Portland Yellow | `#FFB81C` | Hover states, secondary accent, attention |
-| Portland Green | `#046A38` | Alternative green accent |
-| Portland Blue | `#418FDE` | Focus rings, alternative blue accent |
-
-### Tertiary accents (PNW-derived)
-| Name | Hex | Role |
-|------|-----|------|
-| Madrone | `#B87333` | Warm earth tone — Pacific madrone bark |
-| Trout | `#2A9D8F` | Muted teal — steelhead iridescence |
-| Huckleberry | `#8B5A8A` | Muted purple — mountain wildflowers |
-
-### Neutral scale
-| Name | Hex | Role |
-|------|-----|------|
-| PNW Ink | `#1A2332` | Primary text (near-black, slight blue undertone) |
-| Timber | `#4A5568` | Secondary text, labels |
-| Driftwood | `#A0AEC0` | Placeholders, disabled text, muted elements |
-| Fog | `#E2E8F0` | Borders, dividers |
-| Overcast | `#F1F5F9` | Subtle surface differentiation, card backgrounds |
-
-### Semantic tokens
-
-Components never reference palette values directly — they read role tokens. This is the theming seam: the dark theme (Section 3) and any app-level retheme work by overriding these.
-
-| Token | Light | Dark | Role |
-|-------|-------|------|------|
-| `--color-bg` | Snow | `#101823` | Page background |
-| `--color-surface` | `#FFFFFF` | `#182231` | Cards, inputs, modals, menus |
-| `--color-surface-alt` | Overcast | `#1F2B3C` | Table headers, sunken areas, ghost hover |
-| `--color-text` | PNW Ink | `#E9EEF4` | Primary text |
-| `--color-text-secondary` | Timber | `#A9B7C6` | Labels, supporting text |
-| `--color-text-muted` | Driftwood | `#6E7E92` | Placeholders, disabled |
-| `--color-border` | Fog | `#2C3A4E` | Borders, dividers |
-| `--color-border-strong` | Driftwood | `#3D4E66` | Hovered borders, control outlines |
-| `--color-brand` | Cascadia Green | unchanged | Structural surfaces (nav) |
-| `--color-brand-fg` | Cascadia Green | `#4FB08F` | Green as text/border on the page |
-| `--color-on-accent` | PNW Ink | unchanged | Text on `--app-accent` surfaces |
-| `--color-focus` | Portland Blue | unchanged | Focus rings |
-| `--color-destructive` | `#C53030` | unchanged | Destructive surfaces (buttons) |
-| `--color-destructive-fg` | `#C53030` | `#F08C8C` | Destructive as text |
-| `--color-code-fg` | Cascadia Blue | `#9FBEE8` | Inline code |
-| `--color-backdrop` | `rgba(26,35,50,0.4)` | `rgba(0,0,0,0.6)` | Modal backdrop |
-
-Semantic tints power badges and alerts — five pairs (`--tint-{positive,warning,negative,neutral,info}-bg/-fg`), each retuned for dark. All text/background pairs in both themes pass WCAG AA (4.5:1).
-
-### Interactive states
-| State | Color | Notes |
-|-------|-------|-------|
-| Default | Oregon Gold `#E4A520` | Or the app's accent color via `--app-accent` |
-| Hover | Portland Yellow `#FFB81C` | Or `--app-accent-hover` |
-| Focus | Portland Blue `#418FDE` | Always Portland Blue, 2px offset ring |
-| Active/pressed | Cascadia Green `#00573F` | Plus a 1px downward press on buttons |
-| Disabled | 50% opacity, `cursor: not-allowed` | Inputs use `--color-surface-alt` fill |
-| Destructive | `#C53030` | Muted red — not neon |
-
-### Shadows
-Shadows are theme-aware tokens — blue-black in light, deeper black in dark:
-| Level | Light value | Use |
-|-------|-------------|-----|
-| 1 | `0 1px 3px rgba(26, 35, 50, 0.08)` | Hovered cards, dropdowns, menus |
-| 2 | `0 4px 12px rgba(26, 35, 50, 0.12)` | Modals, popovers, toasts, FAB |
-| 3 | `0 8px 24px rgba(26, 35, 50, 0.16)` | Full-screen overlays |
-
-Prefer borders and background shifts over shadows. Shadows are a last resort for depth.
-
-## 3. Theming & dark mode
-
-Dark mode is **opt-in per app** — some tools' personalities don't want it, and some accents read differently on dark. Nothing changes for an app that does nothing.
+## Turning it on
 
 ```html
-<html data-theme="dark">   <!-- always dark -->
-<html data-theme="auto">   <!-- follows the system -->
-<html>                     <!-- always light (default) -->
+<html data-theme="auto">
+  <link rel="stylesheet" href="cascadia.css" />
+  <link rel="stylesheet" href="app.css" />
+  <!-- the app's theme values and its own styles -->
+</html>
 ```
 
-- Dark values are hand-picked from the PNW night side (ink-blue surfaces, spruce-green brand text), not inverted. Every pair passes WCAG AA.
-- The nav stays Cascadia Green in both themes — it is already a dark surface.
-- Accent colors don't change between themes. If an app's accent underperforms on dark, either skip dark mode for that app or override tokens in the app stylesheet.
-- Apply the attribute before first paint (server-side or an inline script) to avoid a flash when using a stored preference.
+Put `data-theme` on `<html>` before first paint (server-side, or an inline script reading the stored choice) so there is no flash.
 
-## 4. Typography
-
-### Font stack
-```
-'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif
-```
-
-### Type scale
-
-| Role | Size | Weight | Line Height | Tracking | CSS class |
-|------|------|--------|-------------|----------|-----------|
-| Display hero | 48px / 3rem | 300 | 1.20 | −0.02em | `.display-hero` |
-| Page heading | 32px / 2rem | 400 | 1.30 | −0.01em | `.page-heading` |
-| Section heading | 24px / 1.5rem | 500 | 1.40 | 0 | `.section-heading` |
-| Card title | 18px / 1.125rem | 500 | 1.40 | 0 | `.card-title` |
-| Body | 16px / 1rem | 400 | 1.65 | 0 | `.body-text` |
-| Body small | 14px / 0.875rem | 400 | 1.50 | 0 | `.body-small` |
-| Caption / meta | 12px / 0.75rem | 500 | 1.50 | 0 | `.caption` |
-
-### Rules
-- **Sentence case only.** No uppercase transforms anywhere except table headers and badge text.
-- **Size creates hierarchy**, not weight. Step through the size scale rather than reaching for bolder weights.
-- **Three weights max**: 300, 400, 500. Nothing heavier, ever.
-- **16px minimum for inputs** — prevents iOS zoom on focus.
-- **Tabular figures for data.** Tables and stat values use `font-variant-numeric: tabular-nums` (also available as the `.tabular` utility) so columns of numbers align.
-
-## 5. Motion
-
-| Token | Value | Use |
-|-------|-------|-----|
-| `--duration-fast` | 120ms | Hovers, presses, color shifts |
-| `--duration-base` | 180ms | Cards, progress fills, larger surfaces |
-| `--ease` | `cubic-bezier(0.2, 0, 0, 1)` | Everything — quick start, soft landing |
-
-- Transition **specific properties**, never `all`.
-- Motion is quiet: color shifts, 1px lifts and presses, a skeleton shimmer. No bounces, no slides.
-- `prefers-reduced-motion: reduce` flattens every transition and animation globally — this is built into `cascadia.css`.
-
-## 6. Components
-
-### Buttons
-| Variant | Background | Text | Border | CSS class |
-|---------|-----------|------|--------|-----------|
-| Primary | `--app-accent` | `--color-on-accent` | `--app-accent` | `.btn--primary` |
-| Secondary | transparent | `--color-brand-fg` | `--color-brand-fg` | `.btn--secondary` |
-| Ghost | transparent | `--color-brand-fg` | none | `.btn--ghost` |
-| Destructive | `--color-destructive` | white | `--color-destructive` | `.btn--destructive` |
-
-- Border-radius: 6px
-- Padding: `10px 20px` standard, `8px 14px` compact (`.btn--compact`)
-- Font: 14px / weight 500
-- Primary hover: shifts to `--app-accent-hover`, adds Level 1 shadow
-- Secondary hover: fills with Cascadia Green, text goes white
-- Active: 1px downward press
-- Disabled: 50% opacity, no hover response
-
-### Floating action button (`.fab`)
-- 56px circle (a sanctioned pill exception), `--app-accent` background, Level 2 shadow
-- Fixed bottom-right; automatically clears the tab bar on mobile when `<body>` has `.has-tab-bar`
-- Use for the single primary action on mobile — always reachable
-
-### Cards
-- Background: `--color-surface` or `--color-surface-alt` (`.card--surface`)
-- Border: `1px solid --color-border`
-- Border-radius: 8px
-- Padding: 20–24px
-- Interactive cards (`.card--interactive`): Level **1** shadow + stronger border + 1px lift on hover
-
-### Navigation
-- Background: Cascadia Green (default) or Cascadia Blue (`.nav-bar--dark`) — both themes
-- Text: Cascadia Snow, 14px / weight 500
-- Active link: accent-colored bottom border
-- App name: displayed in the accent color
-- **Always sticky** (`position: sticky; top: 0`)
-
-**Accent navbar override:** When the app accent doesn't contrast well against green (Trout and Huckleberry need this), override the nav background to use the accent color:
-
-| Variable | Default | Override for accent nav |
-|----------|---------|----------------------|
-| `--nav-bg` | Cascadia Green | `--app-accent` |
-| `--nav-text` | Cascadia Snow | Cascadia Snow (unchanged) |
-| `--nav-app-name` | `--app-accent` | `#fff` |
-| `--nav-active` | `--app-accent` | `#fff` |
-
-### Tab bar (`.tab-bar`) — mobile bottom navigation
-- Fixed to the bottom edge, shown only below 640px; `--color-surface` background, top border
-- Items: icon over a 12px / weight 500 label, secondary text color; active item gets primary text color and a 2px accent indicator at the top edge
-- Respects `env(safe-area-inset-bottom)`; add `.has-tab-bar` to `<body>` so content, FABs, and toasts clear it
-
-### Inputs & forms
-- Border: `1px solid --color-border`
-- Border-radius: 6px
-- Focus: `2px` ring in Portland Blue
-- Background: `--color-surface`
-- Padding: `10px 12px`
-- Font: 16px / weight 400
-- Disabled: `--color-surface-alt` fill, muted text, `cursor: not-allowed`
-
-**Checkboxes, radios, switches** — wrap in `.form-check` (a `<label>` row with a 44px minimum tap target):
-- `.form-checkbox`: 20px, 4px radius, fills with `--app-accent` and an ink checkmark when checked
-- `.form-radio`: 20px circle, thick accent ring when checked
-- `.switch`: 40×24px pill track, accent when on
-
-### Tables
-- Header row: `--color-surface-alt` background, secondary text, 12px / weight 500, **uppercase** (this is the one exception)
-- Body rows: alternating `--color-surface`-transparent / `--color-bg`
-- Dividers: `--color-border`, horizontal only
-- Cell padding: `12px 16px`
-- Tabular figures throughout
-
-### Badges & tags
-- Border-radius: 9999px (pill)
-- Font: 12px / weight 500
-- Variants map to the semantic tints: `.badge--positive`, `--warning`, `--negative`, `--neutral`, plus `.badge--accent` (`--app-accent` background)
-
-### Alerts (`.alert`)
-- Inline banners for persistent context; 8px radius, 14px text
-- Neutral by default (`--color-surface-alt`); `.alert--info`, `--positive`, `--warning`, `--negative` use the tint pairs
-- Optional `.alert-title` (weight 500) followed by body text
-- Alerts explain what happened and what to do next — never vague, never apologetic
-
-### Toasts (`.toast` in `.toast-stack`)
-- Transient confirmations; inverted surface (ink in light, near-white in dark) so they read above any page
-- Fixed bottom-right, full-width on mobile, clears the tab bar with `.has-tab-bar`
-- Optional `.toast-action` (accent-colored) for undo-style follow-ups
-- A toast confirms in the same words as the action: "Publish" → "Published"
-
-### Tabs (`.tabs` / `.tab`)
-- In-page section switching; same accent-underline language as nav active links
-- Inactive: secondary text; hover: primary text; active (`.active` or `aria-selected="true"`): primary text + 2px accent underline
-- Scrolls horizontally when it runs out of room
-
-### Menu (`.menu` / `.menu-item`)
-- Dropdown panel: `--color-surface`, 8px radius, Level 1 shadow, 8px padding
-- Items: 14px, full-width, `--color-surface-alt` on hover; `.menu-item--destructive` for delete actions; `.menu-divider` to group
-- Pairing with `<details>`, the Popover API, or app JS is the app's choice
-
-### Progress (`.progress` / `.progress-fill`)
-- 8px pill track on `--color-surface-alt` with a hairline border; accent fill
-- Set the fill's inline `width`; it animates at `--duration-base`
-
-### Skeleton (`.skeleton`)
-- `--color-surface-alt` blocks with a slow shimmer; `.skeleton--text` and `.skeleton--circle` variants
-- Shimmer stops under `prefers-reduced-motion`
-- Match the skeleton's shape to the content it stands in for
-
-### Empty state (`.empty-state`)
-- Centered icon slot, title (18px / 500), one-sentence description, and a primary action
-- An empty screen is an invitation to act — always give it a next step
-
-### Breadcrumbs (`.breadcrumbs`)
-- 14px inline path with muted `/` separators; links in secondary text, current page in primary
-- Use `<ol>` with `aria-current="page"` on the last item
-
-### Tooltips — deliberately omitted
-CSS-only tooltips are hostile to touch, and Cascadia is mobile-first. Put the information in visible text, a caption, or an alert instead.
-
-## 7. Layout
-
-### Spacing
-Base unit: **4px**. All spacing values are multiples of 4:
-
-`4 · 8 · 12 · 16 · 20 · 24 · 32 · 40 · 48 · 64 · 80`
-
-CSS variables: `--space-1` (4px) through `--space-20` (80px).
-
-### Grid
-- Max content width: **1024px**, centered
-- Side padding: 16px (mobile), 24px (tablet), 32px (desktop)
-- Card grid: 1 column → 2 columns at 640px → 3 columns at 1024px
-
-### Whitespace
-- Generous between sections, dense where data lives (tables, forms, logs)
-- Minimum tap target: **44px**
-- Mobile-first: most daily use happens on a phone
-
-### Border radius
-| Token | Value | Use |
-|-------|-------|-----|
-| `--radius-sm` | 4px | Small inline elements, checkboxes |
-| `--radius-md` | 6px | Buttons, inputs |
-| `--radius-lg` | 8px | Cards, containers |
-| `--radius-pill` | 9999px | Badges, tags, switches, FAB |
-
-Never go below 6px or above 8px for standard components. Pills are the only exception.
-
-## 8. Depth & elevation
-
-| Level | Shadow | Use |
-|-------|--------|-----|
-| 0 (Flat) | None — border only | Default state for cards, inputs |
-| 1 (Raised) | `--shadow-1` | Hovered cards, dropdowns, menus |
-| 2 (Floating) | `--shadow-2` | Modals, popovers, toasts, FAB |
-| 3 (Overlay) | `--shadow-3` | Full-screen overlays |
-
-When you need depth, first try a border or background color shift. Only add a shadow if those aren't enough.
-
-## 9. Per-app accent system
-
-Each app claims one accent as its identity color. The accent drives primary buttons, active nav indicators, key highlights, and the app icon tint.
-
-| Accent | Hex | Source |
-|--------|-----|--------|
-| Oregon Gold | `#E4A520` | Oregon flag |
-| Portland Yellow | `#FFB81C` | Portland flag |
-| Portland Blue | `#418FDE` | Portland flag |
-| Portland Green | `#046A38` | Portland flag |
-| Madrone | `#B87333` | PNW-derived |
-| Trout | `#2A9D8F` | PNW-derived |
-| Huckleberry | `#8B5A8A` | PNW-derived |
-
-Set the accent with two CSS custom properties on `:root` or `body`:
-```css
---app-accent: #2A9D8F;       /* Trout */
---app-accent-hover: #35B5A5;  /* Lighter variant for hover */
-```
-
-## 10. Extending Cascadia
-
-Cascadia is the connective tissue; personality belongs to the app. The boundary:
-
-**The foundation owns** the palette, the neutral/semantic tokens, type scale, spacing, radius and weight constraints, and the component library. These stay identical across apps — that's what makes separate apps feel like they belong together.
-
-**The app owns** its accent, its content and voice, and any feel layered on top — a texture, a motif, a custom hero. That work lives in the app's own stylesheet, *after* `cascadia.css`.
-
-**The mechanism is token override, not selector fighting.** Components read `--color-*` tokens, so an app can retheme globally by redefining tokens — exactly how the accent system and the dark theme already work:
+**Tailwind apps** import it into a cascade layer between Tailwind's `theme` and `utilities`, then the mapping:
 
 ```css
-/* the app's stylesheet, after cascadia.css */
+@layer theme, base, cascadia, components, utilities;
+@import "tailwindcss";
+@import "../cascadia/cascadia.css" layer(cascadia);
+@import "../cascadia/tailwind/cascadia.css";
+```
+
+After `theme`, so Cascadia's `:root` tokens win over Tailwind's theme variables of the same name. Before `utilities`, so the reset and component rules don't beat utility classes.
+
+## Principles
+
+1. **Ink is the action.** The primary control is a plain square ink fill: white on dark, black on light. One per view.
+2. **Gold is the highlight.** "You are here", countdowns, eyebrows, the focused field's edge. Never a control, never status.
+3. **Flags are status.** Red, yellow (lemon), green, blue, purple (personal best), gray. Nothing else signals state.
+4. **Identity lives in the chrome.** An app's color appears only in the header and tab bar (wordmark, glyph, active tab, hairline) and in its map. Never on buttons, links, charts or status.
+5. **Square, with one exception.** Radius is 0 everywhere. A radio stays round. The chamfer is for signs, never controls.
+6. **The place is the texture.** Each app's map is its one piece of texture, drawn from its world. The PNW palette feeds the chart categories.
+
+## Tokens
+
+All color tokens are `light-dark(dawn, dusk)` pairs; a mode switch only flips `color-scheme`. Components read these; app code should too. Tokens sit on plain `:root`, so an app's own `:root` block (loaded after) wins.
+
+### Surfaces and text
+
+| Token                    | Dawn      | Dusk      | Use                                       |
+| ------------------------ | --------- | --------- | ----------------------------------------- |
+| `--color-bg`             | app tint  | app tint  | Page background (from `--app-tint`)       |
+| `--color-surface`        | `#FFFFFF` | `#15181C` | Cards, tables, inputs                     |
+| `--color-surface-alt`    | `#F0F2F5` | `#1C1F23` | Callouts, hover rows, code                |
+| `--color-text`           | `#15181C` | `#F2F4F7` | Headings, values, ink                     |
+| `--color-text-secondary` | `#3A3F47` | `#C4C9D0` | Body                                      |
+| `--color-text-muted`     | `#5B616B` | `#A1A8B2` | Labels, meta, mono readouts               |
+| `--color-border`         | `#E3E6EA` | `#2A2E34` | Hairlines                                 |
+| `--color-border-strong`  | `#CDD2D8` | `#3A3F47` | Secondary button edges, table header rule |
+| `--color-border-input`   | `#80878F` | `#6B727C` | Form field edges (3:1)                    |
+| `--color-chrome`         | `#08090B` | `#08090B` | Header, tab bar, toasts, pit board        |
+
+### Action, highlight, focus
+
+| Token                                  | Dawn                  | Dusk                  |
+| -------------------------------------- | --------------------- | --------------------- |
+| `--color-action` / `--color-on-action` | `#15181C` / `#FFFFFF` | `#F2F4F7` / `#0D0F12` |
+| `--color-highlight`                    | `#8A6100`             | `#E4A520`             |
+| `--color-focus` (2px ring, 2px out)    | `#1F5FAE`             | `#8FB1F3`             |
+| `--color-destructive` / `-fg`          | `#B3261E` / `#A8231B` | `#C22D22` / `#F08A82` |
+
+### Flags
+
+Each flag has a text value, a `-fill` for solid plates and the switch, a `-line` for thin marks (edges, bars, progress), and a `-soft` background for alerts. Lines meet 3:1 on every surface; fills don't have to, because they carry text.
+
+| Flag   | Means                  | Text (Dawn / Dusk)    | Fill                        | Line                  |
+| ------ | ---------------------- | --------------------- | --------------------------- | --------------------- |
+| red    | Open, failing, error   | `#A8231B` / `#F08A82` | `#B3261E` / `#C22D22`       | `#B3261E` / `#D13A2E` |
+| yellow | Needs attention, stale | `#7A5A00` / `#F2DC4A` | `#F2DC4A` (lemon, ink text) | `#9E8400` / `#F2DC4A` |
+| green  | Resolved, healthy, on  | `#17703A` / `#6FD394` | `#17703A` / `#22784F`       | same as fill          |
+| blue   | In progress, info      | `#1F4FAE` / `#8FB1F3` | `#1F4FAE` / `#3A6FD8`       | same as fill          |
+| purple | Personal best          | `#6A3FB0` / `#C6A8F0` | `#6A3FB0` / `#7A4BC2`       | `#6A3FB0` / `#8656CC` |
+| gray   | Neutral, draft         | `#5B616B` / `#A1A8B2` | `#5B616B` / `#4B525C`       | `#5B616B` / `#6B727C` |
+
+Put `.flag-red` (etc.) on an element and the component reads it: `.edge` draws a left stripe, `.stat-card` a bottom bar, `.callout` its edge and `.progress-fill` its bar, all in the line value; `.badge` takes the text color, `.badge--solid` the fill, `.readout` the dot. In app CSS, draw a status line with `var(--flag-line)` (or `--flag-<name>-line`), never the fill.
+
+The `--tint-{positive,warning,negative,neutral,info}-bg/-fg` pairs point at the flags (green, yellow, red, gray, blue).
+
+### Charts
+
+Ink first. One series is `--chart-ink`. A comparison adds `--chart-muted`. Categories use `--chart-1`…`--chart-5` in order: slate, madrone, trout, huckleberry, moss. Gridlines are `--chart-grid`. Flags appear in a chart only as threshold marks (a red line at the limit), never as series colors.
+
+### Per app (set in the app's stylesheet)
+
+| Token               | What                                                                                                                                                                  |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--app-mark`        | Wordmark and glyph color on the chrome                                                                                                                                |
+| `--app-block`       | Active nav tab fill; black text sits on it                                                                                                                            |
+| `--app-tint`        | `light-dark(dawn tint, dusk tint)` page background                                                                                                                    |
+| `--app-map-image`   | `url("/assets/maps/map-<app>.svg")`, an absolute path, same-origin. One file for both modes. Unset means no map; never `none`.                                        |
+| `--app-map-color`   | `light-dark(dawn shade, dusk shade)`: the map's line color. Dusk is usually `--app-mark`; Dawn a darker shade of it. Defaults to a mix of block and black / the mark. |
+| `--app-map-opacity` | Default `0.28`. Lower it if the map fights content.                                                                                                                   |
+
+Maps are black drawings used as a mask and tinted with `--app-map-color`, so any map works with any identity color. The older per-mode pair (`--app-map-light`, `--app-map-dark`) is still honored.
+
+### Spacing, motion, shape
+
+- Spacing: base 4px, `--space-1` (4px) through `--space-20` (80px): `4 · 8 · 12 · 16 · 20 · 24 · 32 · 40 · 48 · 64 · 80`.
+- Motion: `--duration-fast` (120ms) for hovers and presses, `--duration-base` (180ms) for larger surfaces, `--ease` for everything. Snap, then settle. Transition named properties, never `all`. `prefers-reduced-motion` flattens everything (built in).
+- Radius: `--radius-sm/md/lg` are 0. `--radius-pill` exists but nothing in the system uses it.
+- Depth: flat. Borders and surface shifts first; `--shadow-1..3` only for menus, modals and toasts.
+
+### Legacy aliases
+
+Older apps and app code still reference these; they resolve to current tokens so nothing breaks. Don't set them in an app.
+
+| Alias                                                          | Resolves to                               |
+| -------------------------------------------------------------- | ----------------------------------------- |
+| `--app-accent` / `--app-accent-hover`                          | `--color-action` / `--color-action-hover` |
+| `--color-on-accent`                                            | `--color-on-action`                       |
+| `--interactive-active`, `--interactive-focus`, `--destructive` | action-active, focus, destructive         |
+| `--color-brand` / `--color-brand-fg`                           | `--color-chrome` / `--color-text`         |
+| `.text-green`, `.text-accent`, `.text-driftwood`               | ink, ink, muted                           |
+
+The raw PNW palette (`--cascadia-green`, `--oregon-gold`, `--timber`, …) stays defined as constants. Components never read it.
+
+## Type
+
+| Role    | Face                      | Where                                                                                       |
+| ------- | ------------------------- | ------------------------------------------------------------------------------------------- |
+| Display | Saira Condensed 700, caps | `.page-heading`, `.section-heading`, `.display-hero`, `.stat-value`, `.modal-title`, plates |
+| Body    | Inter 400 / 500 / 600     | Text, inputs; 600 for button labels, card titles, `.label`                                  |
+| Mono    | JetBrains Mono 400 / 500  | `.mono`, `code`, nav links, readouts, ids, timestamps, counts                               |
+
+- `.label` / `.caption`: 11px, 600, `0.14em` tracking, caps, muted. Section labels; numbered (`01 // Tasks`) at intensity 3+.
+- `.eyebrow`: same, in the highlight color, above a page heading.
+- **`.mono` vs `code`:** `.mono` for names and values the app shows as data: repo and user names, ids, versions, gem or package names, job classes, timestamps, counts. `<code>` (gray box) only for things a person would type or paste: filenames, env vars, config keys, commands, code examples in prose.
+- Body text stays sentence case. Caps are for display type, labels, buttons and mono readouts only.
+- Inputs are 16px, so iOS doesn't zoom on focus. Tables and stat values use tabular figures (`.tabular` utility too).
+- The fonts are the latin subset: `−` (U+2212), `×` and `·` render in-face; arrows, triangles and Δ are not in any of the faces. In UI, use Lucide icons (`chevron-down`, `arrow-right`, `triangle`) at 1em; arrows inside prose or data may stay as text and fall back to the system font.
+
+## Shape, motion, texture
+
+- Radius 0. Radios are round. No pills.
+- Chamfer (`--chamfer`, 12px; 16px on the pit board) only on `.callout` and `.pit-board`. A clip-path also clips the focus ring, which is one reason it never goes on a control.
+- Pulse (`.live`) only for live states.
+- Toasts and modals enter with a fade and a 4px settle at `--duration-fast`; a modal's backdrop just fades. To remove one, add `.is-leaving` (keep `.is-visible` on a backdrop), then take it out on its own `animationend`, with a short timer as a fallback since background tabs can skip the event. `index.html` has a working example.
+- Texture: the app's map in `.page-head` and empty states. Nowhere else.
+- The page head shows the map as a wide strip (about 5:1, centered) that fades out on every side. Texture maps can crop anywhere; a map with a focal point must fit everything named into the middle band of its 1200x600 canvas, as the circuit motif's track labels do.
+
+## Components
+
+| Component                                                              | Look                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.nav-bar`                                                             | Readout header: chrome background in both modes, `.app-name` with `.app-glyph` in `--app-mark`, mono links, active link filled with `--app-block`, `.readouts` and `.nav-actions` on the right. Sticky. On phones the links move into a drawer: give `.nav-links` an `id` and `popover`, and add `<button class="nav-burger btn btn--ghost btn--icon" popovertarget="<id>" aria-label="Menu">` last in the header. No JS; a single-page app calls `hidePopover()` on the list when a link is clicked. |
+| `.tab-bar`                                                             | Mobile bottom nav below 640px. Chrome; active item filled with `--app-block`. Add `.has-tab-bar` to `<body>` so content, FABs and toasts clear it.                                                                                                                                                                                                                                                                                                                                                    |
+| `.page-head`                                                           | Eyebrow + page heading with the app map behind                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `.btn--primary`                                                        | Ink fill. At most one per view, and only for the view's main next step. Many views have none. Right-most in a group.                                                                                                                                                                                                                                                                                                                                                                                  |
+| `.btn--secondary`                                                      | Outline, ink text                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `.btn--ghost`                                                          | Ink text, no box; standalone links                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `.btn--destructive`                                                    | Red outline; fills only inside `.modal` or with `.btn--confirm`                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `.btn--compact`, `.btn--large`, `.btn--icon`                           | 32px, 52px, square 40px (icon needs `aria-label`)                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `.fab`                                                                 | Square ink button, fixed bottom-right; the one primary action on mobile                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `.card`                                                                | Square, 1px border. `.card--surface` for the alt fill, `.card--interactive` for a hover edge. `.ticked` adds a highlight corner bracket (intensity 4+).                                                                                                                                                                                                                                                                                                                                               |
+| `.callout`                                                             | Chamfered sign: next up, a PB, a notice. Not interactive.                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `.pit-board`                                                           | Big-number sign, dark in both modes                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `.stat-card` / `.stat-value` / `.stat-label`                           | Left-aligned, Saira numerals, flag bar along the bottom                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `.countdown`                                                           | Time left in Saira tabular numerals; `.countdown-unit` for D/H/M labels. Highlight color; `.flag-red` plus `.live` when it's close. The app runs the clock.                                                                                                                                                                                                                                                                                                                                           |
+| `.badge` / `.plate`                                                    | Square outlined plate in display caps; `.badge--solid` fills; variants `--neutral`, `--positive`, `--warning`, `--negative`, `--info`, `--pb`, `--accent`                                                                                                                                                                                                                                                                                                                                             |
+| `.alert`                                                               | Soft flag background, flag edge, caps title. `.alert--hatch` hazard stripe (intensity 4+). `.alert--flash` pulses its flag twice when it appears, only for something that just changed; add the class again to replay. Says what happened and what to do next.                                                                                                                                                                                                                                        |
+| `.toast`                                                               | Chrome, underlined action. Confirms in the action's words: "Publish" → "Published".                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `.form-*`                                                              | Caps labels, square 40px fields, ink focus edge with a highlight bar, `aria-invalid` red edge, `.form-help`, `.form-help--error`, `.form-row`                                                                                                                                                                                                                                                                                                                                                         |
+| `.form-checkbox` / `.form-radio`                                       | Ink when checked; wrap in `.form-check` (44px tap target)                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `.switch`                                                              | Square; on is the green flag fill                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `.form-range`                                                          | Native range slider: square ink thumb, hairline track. Set `--fill` (0%–100%) on input and the track fills in ink; Firefox fills on its own.                                                                                                                                                                                                                                                                                                                                                          |
+| tables                                                                 | Caps headers, no zebra, hover row; status via `.edge.flag-*` on the first cell. Wrap in `.table-container`.                                                                                                                                                                                                                                                                                                                                                                                           |
+| `.tabs`                                                                | Caps, ink underline                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `.segmented`                                                           | Pick one of a few ranges or views. Selected segment looks like the active tab (lighter fill, ink underline), never the primary fill                                                                                                                                                                                                                                                                                                                                                                   |
+| `.menu` / `.menu-item`                                                 | Dropdown panel; `.menu-item--destructive`, `.menu-divider`. In the header it can sit in the trigger's `.nav-links` `<li>`; nav-link styles only reach the list's own links and buttons.                                                                                                                                                                                                                                                                                                               |
+| `.popover`                                                             | A panel opened by `<button popovertarget>` on `<div class="popover" popover>`. No JS: outside click, Escape and focus come from the browser. Sits under its button and flips when there's no room. Use `.menu` for a list of actions, `.popover` for anything else (filters, details).                                                                                                                                                                                                                |
+| `.collapsible`                                                         | Native `<details>` with a mono caps `<summary>` and a `.collapsible-body`. No JS. Stacked ones read as an accordion; a shared `name` keeps one open at a time.                                                                                                                                                                                                                                                                                                                                        |
+| `.breadcrumbs`                                                         | Mono caps, `//` separator. Wrap the `<ol>` in `<nav aria-label="Breadcrumb">`. Its links never take the global underline.                                                                                                                                                                                                                                                                                                                                                                             |
+| `.progress`                                                            | 6px square bar; ink fill unless flagged                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `.meter`                                                               | A level or quantity (storage, battery, load) in segments: `style="--value: .42"` (0 to 1) with `role="meter"` and `aria-value*`. `.flag-*` marks a threshold; `.meter--compact` is 5 thin segments for tables. `.progress` is for a task finishing.                                                                                                                                                                                                                                                   |
+| `.skeleton`                                                            | Loading blocks with a shimmer, a tint of the text color so they show on any surface; match the shape of what's coming                                                                                                                                                                                                                                                                                                                                                                                 |
+| `.empty-state`                                                         | Display caps title, one-sentence description, a next step                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `.modal`                                                               | Ink top rule                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `.readout`, `.edge`, `.flag-*`, `.label`, `.eyebrow`, `.mono`, `.live` | Utilities (see above)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+
+Tooltips are deliberately omitted: CSS-only tooltips are hostile to touch. Put the information in visible text, a caption, or an alert.
+
+## Layout
+
+- `.page-container`: 1024px max, centered; 16 / 24 / 32px side padding on phone / tablet / desktop.
+- Breakpoints: phone below 640px (single column, `.tab-bar`, full-width fields and toasts), tablet 640–1024px, desktop above.
+- `.card-grid`: 1 → 2 → 3 columns.
+- Generous between sections, dense where data lives. Minimum tap target 44px. Mobile-first.
+
+## Theming an app
+
+Every app shares everything above. What makes one app look like itself is a handful of values, set once in the app's stylesheet:
+
+```css
 :root {
-  --app-accent: #2A9D8F;
-  --color-bg: #F6FAF8;   /* example: a slightly green-cast page */
+  --app-mark: #6fd6c8; /* identity color on the chrome */
+  --app-block: #3bb3a3; /* active tab; black text sits on it */
+  --app-tint: light-dark(#f1f7f6, #0a1010); /* page background, Dawn / Dusk */
+  --app-map-image: url("/assets/maps/map-myapp.svg");
+  --app-map-color: light-dark(#2a8276, #6fd6c8);
 }
 ```
 
-Add new app-specific components alongside Cascadia's, following the same constraints (radius 6–8px, weight ≤ 500, semantic tokens). Never edit your copy of `cascadia.css` — overrides survive the next copy-paste upgrade; edits don't.
+- **Identity color** (`--app-mark`, `--app-block`): any hue that doesn't read as a flag (red, lemon, green, blue, purple). It appears only in the chrome and the map.
+- **Tint** (`--app-tint`): the identity hue at under 3% chroma, one value per mode. Someone should notice it only next to another app.
+- **Map** (optional): draw one with `tools/maps.py` from a motif (peak, river, weather, chart, fields, circuit) and a seed, and serve it from the app. Pin the settings with `--pins` once it looks right.
+- **Glyph** (optional): a 24px line icon with `stroke="currentColor"` and `class="app-glyph"`, inline inside `.app-name`. It takes `--app-mark`.
+- **Intensity**: 1 to 5, below.
 
-## 11. Rules
+Before settling on an identity, run `python3 tools/contrast.py --app <name> <mark> <block> <dawn tint> <dusk tint>`: black on the block must reach 4.5:1, the mark on the chrome 3:1, and all text on both tints must pass.
+
+### Intensity
+
+Intensity is volume, not content. A level never hides anything: whatever a screen shows at 4, it shows at 1, quieter. Each level includes the ones below it.
+
+| Level | Turns up                                                                                                                                         |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1     | Square shapes, sentence-case headings, readouts as plain muted text (no dot). The look only in the chrome. Set `data-intensity="1"` on `<html>`. |
+| 2     | Caps display headings, Saira stat numerals, readout dots in their flag color.                                                                    |
+| 3     | Mono ids and times, numbered section labels (`01 //`), `.live` pulse on a live readout.                                                          |
+| 4     | Corner ticks (`.ticked`, one card per screen), plates for every status, timed lists drawn as timing rows (`.edge` flags), `.alert--hatch`.       |
+| 5     | Signs become pit boards; chequer. Kiosk displays only (see Kiosk displays).                                                                      |
+
+Pick by context: glanceable and shared goes high; daily and personal goes low.
+
+## Kiosk displays
+
+A wall or always-on screen (a family dashboard, a shop status board) isn't a web app people browse. It uses Cascadia's tokens, fonts and theme values but follows its own rules:
+
+- Always Dusk: hard-code `data-theme="dark"`. No mode toggle.
+- No header or tab-bar requirements; the layout is the display's own.
+- Intensity 5 (chequer, pit boards at room scale) lives in the kiosk's own stylesheet, not in `cascadia.css`.
+- Numerals read from across a room may use a wider condensed face, such as Barlow Condensed; Saira everywhere else.
+
+Take the tokens and fonts; skip the app shell (header, tab bar, page head).
+
+## Rules
 
 ### Always
-- Cascadia Green for navigation and structural elements — it's the constant
-- App accent for interactive elements: buttons, links, highlights
-- Semantic tokens (`--color-*`) in every component and app style — never raw palette values
-- Border-radius 6–8px on all standard components
-- Sentence case for every heading
-- Line-heights at 1.50+ for all readable text
-- Mobile-first layout, desktop as progressive enhancement
-- Fog / Overcast / Snow for creating depth without shadows
-- Transition specific properties at `--duration-fast`/`--duration-base` with `--ease`
+
+- Load `cascadia.css` before the app's stylesheet; put `data-theme` on `<html>`.
+- Review every screen in both modes before calling it done.
+- At most one `.btn--primary` per view, for its main next step. Inline add forms, filters and section actions are `.btn--secondary`.
+- Status through flags only: `.flag-*`, `.badge--*`, `.alert--*`.
+- A tag is not a status. Categories, ecosystems, runtimes, types (BUNDLER, RUBY 3.4, MEETING) are neutral plates. A flag color on a plate means the thing is in that state.
+- Read tokens (`--color-*`, `--flag-*`, `--chart-*`) in app CSS; never paste hex values that exist as tokens.
+- Mono for ids, timestamps, counts and readouts; Saira for headings and big numbers; Inter for everything people read.
+- Run `python3 tools/contrast.py` after any color change here; it must pass.
+- Hide with the `hidden` attribute; Cascadia makes it beat any class that sets `display`. No inline `display: none`.
+- Never edit an app's copy of `cascadia.css`. Override tokens in the app stylesheet; edits don't survive the next upgrade.
 
 ### Never
-- Cascadia Green or Blue as button or interactive surface backgrounds — they're structural only
-- Uppercase text (except table headers and badges)
-- Border-radius below 6px or above 8px (except 9999px pills)
-- Font weight above 500
-- Colors outside the defined palette
-- Drop shadows as a first choice for depth — use borders or background shifts first
-- `transition: all` — name the properties
-- Hardcoded hex values where a semantic token exists
 
-## 12. Responsive behavior
+- `--app-mark` or `--app-block` outside the chrome and the map.
+- Gold on a control or as a status.
+- A chamfer, hatch or tick on anything interactive.
+- Border radius (except radios).
+- Uppercase body text or sentences.
+- Flags as chart series colors.
+- A second texture: the map is the only one.
+- Setting `--app-accent` (or any legacy alias). Use `--app-mark` and `--app-block`.
+- `transition: all`.
 
-### Breakpoints
-| Name | Width | Behavior |
-|------|-------|----------|
-| Mobile | < 640px | Single column, `.tab-bar` bottom nav, compact forms, full-width inputs |
-| Tablet | 640–1024px | Two columns, side nav optional |
-| Desktop | > 1024px | Full layout, 1024px max-width centered |
+## Known limits
 
-### Collapsing rules
-- Navigation: top bar → `.tab-bar` on mobile (add `.has-tab-bar` to `<body>`)
-- Cards: grid → single stack
-- Tables: horizontal scroll or card-per-row transformation
-- Forms: full-width inputs on mobile, inline groups on desktop
-- Primary action: always reachable — use `.fab` on mobile if needed
-- Toasts: bottom-right stack → full-width above the tab bar
+- `light-dark()` needs Chrome 123+, Safari 17.5+, Firefox 120+.
+- `getComputedStyle(...).getPropertyValue("--color-text")` returns the raw `light-dark(...)` string. Read a resolved color from a real property instead (e.g. `getComputedStyle(el).color`).
+- A relative `url()` inside a custom property resolves unpredictably; give `--app-map-image` an absolute path.
+- The map is a CSS mask, and browsers fetch mask images with CORS: serve it from the app's own origin.
 
-## 13. Quick reference
+## Before this: Classic
 
-### Color lookup
-| Role | Token | Light | Dark |
-|------|-------|-------|------|
-| Page background | `--color-bg` | Snow `#F8FAFB` | `#101823` |
-| Surface (cards) | `--color-surface` | `#FFFFFF` | `#182231` |
-| Alt surface | `--color-surface-alt` | Overcast `#F1F5F9` | `#1F2B3C` |
-| Primary text | `--color-text` | PNW Ink `#1A2332` | `#E9EEF4` |
-| Secondary text | `--color-text-secondary` | Timber `#4A5568` | `#A9B7C6` |
-| Placeholder text | `--color-text-muted` | Driftwood `#A0AEC0` | `#6E7E92` |
-| Border | `--color-border` | Fog `#E2E8F0` | `#2C3A4E` |
-| Brand / nav | `--color-brand` | Cascadia Green `#00573F` | unchanged |
-| Green as text | `--color-brand-fg` | Cascadia Green `#00573F` | `#4FB08F` |
-| Default accent | `--app-accent` | Oregon Gold `#E4A520` | unchanged |
-| Focus ring | `--color-focus` | Portland Blue `#418FDE` | unchanged |
-| Destructive | `--color-destructive` | `#C53030` | unchanged |
-
-### Adding Cascadia to a new app
-
-1. Copy `cascadia.css` from this repo into the project's stylesheet directory
-2. Link it in the HTML before any app-specific styles: `<link rel="stylesheet" href="cascadia.css">`
-3. Pick an accent color from Section 9
-4. Set `--app-accent` and `--app-accent-hover` on `:root` or `body`
-5. If the accent doesn't contrast against the green nav, override `--nav-bg`, `--nav-app-name`, and `--nav-active` (see Section 6, Navigation)
-6. Decide on dark mode: add `data-theme="dark"` or `"auto"` to `<html>`, or leave it off for always-light
-7. Everything else — nav, typography, layout, neutrals — stays identical across apps
-8. App icon/favicon: accent color on a Cascadia Green or Blue background
+Until December 2026 Cascadia had a second look, now retired: green nav, one accent color per app on buttons and links, rounded corners, Inter only, opt-in dark mode. Its files are at the git tag `v0-classic`. An app still on it keeps working from its own copy of the old `cascadia.css` until it migrates.

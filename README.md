@@ -1,48 +1,37 @@
 # Cascadia
 
-A CSS design system drawn from the Pacific Northwest — the Cascadia Doug Flag, the Oregon state flag, and the Portland city flag.
+A design system for small web apps: Pacific Northwest ground, motorsport livery, control-room readouts. It grew out of a set of household apps and is free for anyone to use (MIT).
 
-One stylesheet. One font (Inter). Seven accent colors. Opt-in dark mode. Drop it into any project and it looks like yours.
+One stylesheet. Three self-hosted fonts (Inter, Saira Condensed, JetBrains Mono). Two modes, **Dusk** (dark) and **Dawn** (light), following the system by default. Ink is the action, gold the highlight, racing flags are status, and each app's identity color lives only in its header and its map.
 
 ## What's in here
 
-- **`cascadia.css`** — The stylesheet. Copy this into your project.
-- **`index.html`** — Visual reference showing every token, component, and variant. Open it in a browser or [view it on GitHub Pages](https://aaronmiler.github.io/cascadia-design-system/) if enabled.
-- **`DESIGN.md`** — Full specification: colors, typography, spacing, components, and rules. Written to be useful to both humans and coding assistants — feed it to your LLM and it'll know what to build.
+- **`cascadia.css`** + **`fonts/`**: the stylesheet. Keep `fonts/` beside it.
+- **`DESIGN.md`**: the rulebook: tokens, type, components, theming an app, rules. Written for humans and coding assistants alike.
+- **`maps/`**: the demo's map textures (black, tinted by CSS).
+- **`tailwind/cascadia.css`**: optional Tailwind v4 mapping onto Cascadia's variables.
+- **`tools/`**: design-time utilities, not shipped: `maps.py` (draw a map from a motif and a seed) and `contrast.py` (check every color pair in both modes).
+- **`index.html`**: the demo, switchable by mode, identity color and map. **[View it on GitHub Pages](https://aaronmiler.github.io/cascadia-design-system/)**.
 
 ## Quick start
 
-1. Copy `cascadia.css` into your project
-2. Link it before your app styles:
+1. Copy `cascadia.css` and `fonts/` into one served folder of the project.
+2. Load it before the app's own styles, and set the mode on `<html>`:
    ```html
-   <link rel="stylesheet" href="cascadia.css">
+   <html data-theme="auto">
+     <link rel="stylesheet" href="/assets/cascadia.css" />
+     <link rel="stylesheet" href="/assets/app.css" />
+   </html>
    ```
-3. Pick an accent color and set it:
-   ```css
-   :root {
-     --app-accent: #2A9D8F;
-     --app-accent-hover: #35B5A5;
-   }
-   ```
-4. Optional dark mode — add `data-theme="dark"` (always dark) or `data-theme="auto"` (follows the system) to `<html>`. Leave it off for always-light.
-5. Build your UI with the provided classes (`.btn--primary`, `.card`, `.form-input`, `.alert`, `.tabs`, `.tab-bar`, etc.)
+3. In the app stylesheet, set its identity color, tint and (optionally) map: see DESIGN.md, Theming an app.
+4. Build with the classes in DESIGN.md (`.nav-bar`, `.page-head`, `.btn--primary`, `.card`, `.badge`, `.flag-*`, …).
 
-Components read semantic tokens (`--color-surface`, `--color-text`, …), so an app can retheme by overriding tokens in its own stylesheet — the same mechanism the accent system and dark theme use.
-
-See [DESIGN.md](DESIGN.md) for the full spec and component reference.
-
-## Accent colors
-
-| Name | Hex |
-|------|-----|
-| Oregon Gold | `#E4A520` |
-| Portland Yellow | `#FFB81C` |
-| Portland Blue | `#418FDE` |
-| Portland Green | `#046A38` |
-| Madrone | `#B87333` |
-| Trout | `#2A9D8F` |
-| Huckleberry | `#8B5A8A` |
+Tailwind apps: see DESIGN.md, Turning it on, for the layer setup.
 
 ## Distribution
 
-Copy the file. That's it. No package manager, no build step, no CDN. When you update the design system, copy the new version into your projects.
+Copy the files; no build step. When the design system changes, copy the new versions in. Never edit an app's copy: override tokens in the app stylesheet instead.
+
+## History
+
+Cascadia started as a calmer look (green nav, per-app accent buttons, rounded corners), retired in December 2026. It's preserved at the git tag `v0-classic`.

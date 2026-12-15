@@ -1,104 +1,206 @@
 /* ========================================
    CASCADIA DESIGN SYSTEM
-   A CSS foundation rooted in the Pacific Northwest.
+   Pacific Northwest ground, motorsport livery,
+   control-room readouts.
 
    Usage:
-     1. <link rel="stylesheet" href="cascadia.css">
-     2. Set --app-accent and --app-accent-hover on :root or body
-     3. Override --nav-bg, --nav-text, --nav-active as needed
-     4. Optional dark mode: set data-theme="dark" (forced) or
-        data-theme="auto" (follows system) on <html> or <body>
+     <link rel="stylesheet" href="cascadia.css">
+     <html data-theme="auto">
 
-   Extending: components read the semantic tokens (--color-*),
-   never raw palette values. To retheme an app, override the
-   semantic tokens in your app stylesheet — same mechanism the
-   dark theme uses.
+   data-theme picks the mode:
+     data-theme="dark"   Dusk
+     (none)              Dawn
+     data-theme="auto"   follows the system
+
+   Keep fonts/ next to this file. Set the app's theme
+   (--app-mark, --app-block, --app-tint, maps) in the app
+   stylesheet; see DESIGN.md, Theming an app.
+
+   How it works: every color token is light-dark(dawn, dusk), so a
+   mode switch only flips color-scheme. Anything that must stay dark
+   in both modes (the header, the tab bar, toasts, pit boards) sets
+   color-scheme: dark on itself.
+
+   Rules (DESIGN.md): ink is the action, gold the highlight, flags
+   are status, the app's identity color lives in the chrome only.
    ======================================== */
 
 /* ========================================
-   TOKENS — RAW PALETTE (constants)
+   FONTS (self-hosted, latin subset)
+   ======================================== */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("fonts/inter-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Saira Condensed";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("fonts/saira-condensed-600-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Saira Condensed";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/saira-condensed-700-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url("fonts/jetbrains-mono-latin.woff2") format("woff2");
+}
+
+/* ========================================
+   TOKENS
+   Plain :root, so an app's own :root block,
+   loaded after this file, wins.
    ======================================== */
 :root {
-  /* Primary Brand */
-  --cascadia-green: #00573F;
-  --cascadia-blue: #002B5C;
-  --cascadia-snow: #F8FAFB;
-
-  /* Warm Accents */
-  --oregon-gold: #E4A520;
-  --portland-yellow: #FFB81C;
-  --portland-green: #046A38;
-  --portland-blue: #418FDE;
-
-  /* Tertiary Accents (PNW-derived) */
-  --madrone: #B87333;
-  --trout: #2A9D8F;
-  --huckleberry: #8B5A8A;
-
-  /* Neutrals */
-  --pnw-ink: #1A2332;
-  --timber: #4A5568;
-  --driftwood: #A0AEC0;
-  --fog: #E2E8F0;
-  --overcast: #F1F5F9;
-
-  /* ========================================
-     TOKENS — SEMANTIC ROLES
-     Components read these. Themes (and apps)
-     override these.
-     ======================================== */
   color-scheme: light;
 
-  --color-bg: var(--cascadia-snow);
-  --color-surface: #FFFFFF;
-  --color-surface-alt: var(--overcast);
-  --color-text: var(--pnw-ink);
-  --color-text-secondary: var(--timber);
-  --color-text-muted: var(--driftwood);
-  --color-border: var(--fog);
-  --color-border-strong: var(--driftwood);
-  --color-brand: var(--cascadia-green);      /* structural surfaces: nav */
-  --color-brand-fg: var(--cascadia-green);   /* green as text/border on light-or-dark bg */
-  --color-on-accent: var(--pnw-ink);         /* text on --app-accent surfaces */
-  --color-focus: var(--portland-blue);
-  --color-destructive: #C53030;              /* destructive surfaces (buttons) */
-  --color-destructive-fg: #C53030;           /* destructive as text on bg */
-  --color-code-fg: var(--cascadia-blue);
-  --color-backdrop: rgba(26, 35, 50, 0.4);
+  /* PNW palette (constants). Components never read these directly. */
+  --cascadia-green: #00573f;
+  --cascadia-blue: #002b5c;
+  --cascadia-snow: #f8fafb;
+  --oregon-gold: #e4a520;
+  --portland-yellow: #ffb81c;
+  --portland-green: #046a38;
+  --portland-blue: #418fde;
+  --madrone: #b87333;
+  --trout: #2a9d8f;
+  --huckleberry: #8b5a8a;
+  --pnw-ink: #1a2332;
+  --timber: #4a5568;
+  --driftwood: #a0aec0;
+  --fog: #e2e8f0;
+  --overcast: #f1f5f9;
 
-  /* Semantic tints (badges, alerts) */
-  --tint-positive-bg: #C6F6D5;
-  --tint-positive-fg: #22543D;
-  --tint-warning-bg: #FEFCBF;
-  --tint-warning-fg: #744210;
-  --tint-negative-bg: #FED7D7;
-  --tint-negative-fg: #9B2C2C;
-  --tint-neutral-bg: var(--fog);
-  --tint-neutral-fg: var(--timber);
-  --tint-info-bg: #DBEAFB;
-  --tint-info-fg: #2A5D8F;
+  /* Per-app theme (override in the app stylesheet; see DESIGN.md, Theming an app) */
+  --app-mark: #f2f4f7; /* wordmark + glyph on the chrome */
+  --app-block: #a1a8b2; /* active nav fill (black text on it) */
+  --app-tint: light-dark(#f5f6f8, #0d0f12); /* page background, both modes */
+  /* Map: url("/assets/maps/map-<app>.svg"), absolute path. One file for both
+     modes: maps are black drawings, tinted with --app-map-color. Unset means
+     no map; never set "none" (a none mask layer lets the tint show as a block).
+     --app-map-light / --app-map-dark are the older per-mode form; still honored. */
+  --app-map-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E");
+  --app-map-light: var(--app-map-image);
+  --app-map-dark: var(--app-map-light);
+  --app-map-color: light-dark(color-mix(in oklab, var(--app-block), #000 35%), var(--app-mark));
+  --app-map-opacity: 0.28;
 
-  /* Legacy aliases (kept for existing apps) */
+  /* Type */
+  --font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Saira Condensed", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Surfaces & text */
+  --color-bg: var(--app-tint);
+  --color-surface: light-dark(#ffffff, #15181c);
+  --color-surface-alt: light-dark(#f0f2f5, #1c1f23);
+  --color-text: light-dark(#15181c, #f2f4f7);
+  --color-text-secondary: light-dark(#3a3f47, #c4c9d0);
+  --color-text-muted: light-dark(#5b616b, #a1a8b2);
+  --color-border: light-dark(#e3e6ea, #2a2e34);
+  --color-border-strong: light-dark(#cdd2d8, #3a3f47);
+  --color-border-input: light-dark(#80878f, #6b727c); /* form field edges: 3:1 */
+  --color-chrome: #08090b; /* header, tab bar, toasts: dark in both modes */
+
+  /* Action: ink, inverted per mode. The only fill a control gets. */
+  --color-action: light-dark(#15181c, #f2f4f7);
+  --color-action-hover: light-dark(#2b3038, #ffffff);
+  --color-action-active: light-dark(#3a3f47, #c4c9d0);
+  --color-on-action: light-dark(#ffffff, #0d0f12);
+
+  /* Highlight: gold. "You are here", countdowns, eyebrows. Never a control. */
+  --color-highlight: light-dark(#8a6100, #e4a520);
+
+  --color-focus: light-dark(#1f5fae, #8fb1f3);
+  --color-destructive: light-dark(#b3261e, #c22d22);
+  --color-destructive-fg: light-dark(#a8231b, #f08a82);
+  --color-code-fg: var(--color-text);
+  --color-backdrop: light-dark(rgba(21, 24, 28, 0.45), rgba(0, 0, 0, 0.65));
+
+  /* Flags: status only. *-fill for plates and bars, plain for text and edges. */
+  --flag-red: light-dark(#a8231b, #f08a82);
+  --flag-red-fill: light-dark(#b3261e, #c22d22);
+  --flag-red-line: light-dark(#b3261e, #d13a2e);
+  --flag-red-soft: light-dark(#fbe5e3, #2a1715);
+  --flag-yellow: light-dark(#7a5a00, #f2dc4a);
+  --flag-yellow-fill: #f2dc4a; /* lemon; ink text on top */
+  --flag-yellow-line: light-dark(#9e8400, #f2dc4a); /* thin marks; lemon is 1.4:1 on white */
+  --flag-yellow-soft: light-dark(#fdf6c7, #2b2710);
+  --flag-green: light-dark(#17703a, #6fd394);
+  --flag-green-fill: light-dark(#17703a, #22784f);
+  --flag-green-line: light-dark(#17703a, #22784f);
+  --flag-green-soft: light-dark(#ddf3e4, #13241b);
+  --flag-blue: light-dark(#1f4fae, #8fb1f3);
+  --flag-blue-fill: light-dark(#1f4fae, #3a6fd8);
+  --flag-blue-line: light-dark(#1f4fae, #3a6fd8);
+  --flag-blue-soft: light-dark(#e2ebfb, #151d2c);
+  --flag-purple: light-dark(#6a3fb0, #c6a8f0); /* personal best */
+  --flag-purple-fill: light-dark(#6a3fb0, #7a4bc2);
+  --flag-purple-line: light-dark(#6a3fb0, #8656cc);
+  --flag-purple-soft: light-dark(#efe7fb, #1f1830);
+  --flag-gray: light-dark(#5b616b, #a1a8b2);
+  --flag-gray-fill: light-dark(#5b616b, #4b525c);
+  --flag-gray-line: light-dark(#5b616b, #6b727c);
+  --flag-gray-soft: light-dark(#eceef1, #1c1f23);
+
+  /* Tints (badges, alerts), pointed at flags */
+  --tint-positive-bg: var(--flag-green-soft);
+  --tint-positive-fg: var(--flag-green);
+  --tint-warning-bg: var(--flag-yellow-soft);
+  --tint-warning-fg: var(--flag-yellow);
+  --tint-negative-bg: var(--flag-red-soft);
+  --tint-negative-fg: var(--flag-red);
+  --tint-neutral-bg: var(--flag-gray-soft);
+  --tint-neutral-fg: var(--flag-gray);
+  --tint-info-bg: var(--flag-blue-soft);
+  --tint-info-fg: var(--flag-blue);
+
+  /* Charts: ink first. One series is ink; a comparison adds --chart-muted.
+     Categories use the PNW set in order. Flags only for thresholds. */
+  --chart-ink: var(--color-text);
+  --chart-muted: light-dark(#80878f, #6b727c);
+  --chart-grid: var(--color-border);
+  --chart-1: light-dark(#4a6178, #9fb3c8); /* slate */
+  --chart-2: light-dark(#a65a2a, #d9956a); /* madrone */
+  --chart-3: light-dark(#1d7a6e, #5fc4b6); /* trout */
+  --chart-4: light-dark(#8b4f86, #cf9fcd); /* huckleberry */
+  --chart-5: light-dark(#5f6d24, #b5c46e); /* moss */
+
+  /* Legacy aliases. Older apps and app code still reference these;
+     they resolve to the current tokens. Don't set them in an app:
+     --app-accent no longer colors controls (ink is the action). */
+  --app-accent: var(--color-action);
+  --app-accent-hover: var(--color-action-hover);
+  --color-on-accent: var(--color-on-action);
+  --interactive-active: var(--color-action-active);
   --interactive-focus: var(--color-focus);
-  --interactive-active: var(--cascadia-green);
   --destructive: var(--color-destructive);
+  --color-brand: var(--color-chrome);
+  --color-brand-fg: var(--color-text);
 
-  /* Shadows */
-  --shadow-1: 0 1px 3px rgba(26, 35, 50, 0.08);
-  --shadow-2: 0 4px 12px rgba(26, 35, 50, 0.12);
-  --shadow-3: 0 8px 24px rgba(26, 35, 50, 0.16);
-
-  /* Skeleton shimmer highlight */
-  --skeleton-shimmer: rgba(255, 255, 255, 0.55);
-
-  /* Select dropdown arrow (theme-dependent fill) */
-  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%234A5568' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
-
-  /* Border Radius */
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
+  /* Shape & depth: square, flat */
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
   --radius-pill: 9999px;
+  --shadow-1: 0 1px 2px light-dark(rgba(21, 24, 28, 0.08), rgba(0, 0, 0, 0.5));
+  --shadow-2: 0 6px 16px light-dark(rgba(21, 24, 28, 0.14), rgba(0, 0, 0, 0.55));
+  --shadow-3: 0 12px 32px light-dark(rgba(21, 24, 28, 0.18), rgba(0, 0, 0, 0.6));
+  --skeleton-shimmer: light-dark(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.06));
+
+  /* Chamfer for callouts and signs only. Never on a control. */
+  --chamfer: 12px;
 
   /* Spacing (base 4px) */
   --space-1: 4px;
@@ -118,105 +220,37 @@
   --duration-base: 180ms;
   --ease: cubic-bezier(0.2, 0, 0, 1);
 
-  /* Per-App Accent (override these per app) */
-  --app-accent: var(--oregon-gold);
-  --app-accent-hover: var(--portland-yellow);
-
-  /* Navigation (override these when accent doesn't contrast with green) */
-  --nav-bg: var(--color-brand);
-  --nav-text: var(--cascadia-snow);
-  --nav-app-name: var(--app-accent);
-  --nav-active: var(--app-accent);
-
-  /* Typography */
-  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  /* Image tokens can't use light-dark(); the mode blocks below swap them. */
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238a919b' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='square' d='M2.5 6.5L5 9l4.5-5.5'/%3E%3C/svg%3E");
+  --app-map: var(--app-map-light);
 }
 
 /* ========================================
-   DARK THEME (opt-in)
-   data-theme="dark"  — always dark
-   data-theme="auto"  — follows the system
-   Values are hand-picked from the PNW night
-   side, not inverted. All pairs pass WCAG AA.
+   DUSK (dark mode)
+   data-theme="dark"  always Dusk
+   data-theme="auto"  follows the system
    ======================================== */
 [data-theme="dark"] {
   color-scheme: dark;
-
-  --color-bg: #101823;
-  --color-surface: #182231;
-  --color-surface-alt: #1F2B3C;
-  --color-text: #E9EEF4;
-  --color-text-secondary: #A9B7C6;
-  --color-text-muted: #6E7E92;
-  --color-border: #2C3A4E;
-  --color-border-strong: #3D4E66;
-  --color-brand-fg: #4FB08F;
-  --color-destructive-fg: #F08C8C;
-  --color-code-fg: #9FBEE8;
-  --color-backdrop: rgba(0, 0, 0, 0.6);
-
-  --tint-positive-bg: #173229;
-  --tint-positive-fg: #86D4AC;
-  --tint-warning-bg: #362D14;
-  --tint-warning-fg: #E5C465;
-  --tint-negative-bg: #3A1F1F;
-  --tint-negative-fg: #F0A0A0;
-  --tint-neutral-bg: #263346;
-  --tint-neutral-fg: #A9B7C6;
-  --tint-info-bg: #1A2C42;
-  --tint-info-fg: #85B8EA;
-
-  --shadow-1: 0 1px 3px rgba(0, 0, 0, 0.5);
-  --shadow-2: 0 4px 12px rgba(0, 0, 0, 0.55);
-  --shadow-3: 0 8px 24px rgba(0, 0, 0, 0.6);
-
-  --skeleton-shimmer: rgba(255, 255, 255, 0.07);
-
-  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23A9B7C6' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%230d0f12' stroke-width='2' stroke-linecap='square' d='M2.5 6.5L5 9l4.5-5.5'/%3E%3C/svg%3E");
+  --app-map: var(--app-map-dark);
 }
 
 @media (prefers-color-scheme: dark) {
   [data-theme="auto"] {
     color-scheme: dark;
-
-    --color-bg: #101823;
-    --color-surface: #182231;
-    --color-surface-alt: #1F2B3C;
-    --color-text: #E9EEF4;
-    --color-text-secondary: #A9B7C6;
-    --color-text-muted: #6E7E92;
-    --color-border: #2C3A4E;
-    --color-border-strong: #3D4E66;
-    --color-brand-fg: #4FB08F;
-    --color-destructive-fg: #F08C8C;
-    --color-code-fg: #9FBEE8;
-    --color-backdrop: rgba(0, 0, 0, 0.6);
-
-    --tint-positive-bg: #173229;
-    --tint-positive-fg: #86D4AC;
-    --tint-warning-bg: #362D14;
-    --tint-warning-fg: #E5C465;
-    --tint-negative-bg: #3A1F1F;
-    --tint-negative-fg: #F0A0A0;
-    --tint-neutral-bg: #263346;
-    --tint-neutral-fg: #A9B7C6;
-    --tint-info-bg: #1A2C42;
-    --tint-info-fg: #85B8EA;
-
-    --shadow-1: 0 1px 3px rgba(0, 0, 0, 0.5);
-    --shadow-2: 0 4px 12px rgba(0, 0, 0, 0.55);
-    --shadow-3: 0 8px 24px rgba(0, 0, 0, 0.6);
-
-    --skeleton-shimmer: rgba(255, 255, 255, 0.07);
-
-    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23A9B7C6' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%230d0f12' stroke-width='2' stroke-linecap='square' d='M2.5 6.5L5 9l4.5-5.5'/%3E%3C/svg%3E");
+    --app-map: var(--app-map-dark);
   }
 }
 
 /* ========================================
    RESET & BASE
    ======================================== */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -237,44 +271,70 @@ body {
 }
 
 ::selection {
-  background-color: color-mix(in srgb, var(--app-accent) 30%, transparent);
+  background-color: color-mix(in srgb, var(--color-highlight) 35%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }
 
+/* hidden always wins over classes that set display */
+[hidden] {
+  display: none !important;
+}
+
+/* Links: ink, underlined. Standalone links use .btn--ghost. */
+a:not([class]):not(nav a, .breadcrumbs a) {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+a:not([class]):not(nav a, .breadcrumbs a):hover {
+  color: var(--color-highlight);
+}
+
 /* ========================================
    TYPOGRAPHY
+   Headings: Saira Condensed caps. Body: Inter.
+   Ids, timestamps, readouts: JetBrains Mono.
    ======================================== */
+.display-hero,
+.page-heading,
+.section-heading,
+.modal-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  color: var(--color-text);
+}
 .display-hero {
-  font-size: 3rem;
-  font-weight: 300;
-  line-height: 1.20;
-  letter-spacing: -0.02em;
+  font-size: 3.5rem;
 }
-
 .page-heading {
-  font-size: 2rem;
-  font-weight: 400;
-  line-height: 1.30;
-  letter-spacing: -0.01em;
+  font-size: 2.75rem;
 }
-
 .section-heading {
   font-size: 1.5rem;
-  font-weight: 500;
-  line-height: 1.40;
+  letter-spacing: 0.05em;
+}
+.modal-title {
+  font-size: 1.5rem;
+  letter-spacing: 0.04em;
+  margin-bottom: var(--space-4);
 }
 
 .card-title {
   font-size: 1.125rem;
-  font-weight: 500;
-  line-height: 1.40;
+  font-weight: 600;
+  line-height: 1.4;
 }
 
 .body-text {
@@ -286,17 +346,54 @@ body {
 .body-small {
   font-size: 0.875rem;
   font-weight: 400;
-  line-height: 1.50;
+  line-height: 1.5;
 }
 
+/* Section label: small caps, tracked. Numbered at intensity 3+: "01 // Tasks" */
+.label,
 .caption {
-  font-size: 0.75rem;
-  font-weight: 500;
-  line-height: 1.50;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.caption {
+  line-height: 1.5;
+}
+
+/* Eyebrow above a page heading: the highlight color */
+.eyebrow {
+  display: block;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-highlight);
+  margin-bottom: var(--space-2);
 }
 
 .tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/* Ids, timestamps, counts, readouts */
+.mono,
+code {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.mono {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+code {
+  font-size: 0.8125em;
+  background-color: var(--color-surface-alt);
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  color: var(--color-code-fg);
 }
 
 /* ========================================
@@ -309,11 +406,15 @@ body {
 }
 
 @media (max-width: 1024px) {
-  .page-container { padding: var(--space-6); }
+  .page-container {
+    padding: var(--space-6);
+  }
 }
 
 @media (max-width: 640px) {
-  .page-container { padding: var(--space-4); }
+  .page-container {
+    padding: var(--space-4);
+  }
 }
 
 .section {
@@ -322,7 +423,6 @@ body {
 
 .section > .section-heading {
   margin-bottom: var(--space-6);
-  color: var(--color-brand-fg);
 }
 
 .subsection {
@@ -331,82 +431,248 @@ body {
 
 .subsection-title {
   font-size: 1.125rem;
-  font-weight: 500;
-  line-height: 1.40;
+  font-weight: 600;
+  line-height: 1.4;
   color: var(--color-text);
   margin-bottom: var(--space-4);
 }
 
 /* ========================================
-   NAVIGATION
+   HEADER (readout style)
+   Markup: <nav class="nav-bar">
+             <a class="app-name" href="/"><svg class="app-glyph">…</svg>Cascadia</a>
+             <ul class="nav-links"><li><a class="active" aria-current="page">…</a></li></ul>
+             <div class="readouts"><span class="readout flag-green">Vault linked</span></div>
+           </nav>
    ======================================== */
 .nav-bar {
-  background-color: var(--nav-bg);
-  padding: var(--space-4) var(--space-8);
+  color-scheme: dark;
+  background-color: var(--color-chrome);
+  border-bottom: 1px solid color-mix(in srgb, var(--app-block) 55%, transparent);
+  min-height: 56px;
+  padding: 0 var(--space-10);
   display: flex;
   align-items: center;
-  gap: var(--space-8);
+  gap: var(--space-6);
   position: sticky;
   top: 0;
   z-index: 900;
 }
 
 .nav-bar .app-name {
-  font-size: 1.125rem;
-  font-weight: 500;
-  color: var(--nav-app-name);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 1.3125rem;
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--app-mark);
   text-decoration: none;
+  white-space: nowrap;
+}
+
+.app-glyph {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: var(--app-mark);
 }
 
 .nav-bar .nav-links {
   display: flex;
-  gap: var(--space-6);
+  gap: 2px;
   list-style: none;
 }
 
-.nav-bar .nav-links a {
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--nav-text);
+/* Links and dropdown triggers (<button>) in the nav look the same.
+   Only the list's own items: a .menu inside an <li> keeps its styles. */
+.nav-bar .nav-links > li > :is(a, button) {
+  display: block;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  line-height: inherit;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  padding: 5px 10px;
   text-decoration: none;
-  padding-bottom: var(--space-1);
-  border-bottom: 2px solid transparent;
-  transition: border-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+  transition:
+    border-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
 }
 
-.nav-bar .nav-links a:hover {
-  color: #fff;
+.nav-bar .nav-links > li > :is(a, button):hover,
+.nav-bar .nav-links > li > button[aria-expanded="true"] {
+  color: var(--color-text);
 }
 
-.nav-bar .nav-links a.active {
-  border-bottom-color: var(--nav-active);
+.nav-bar .nav-links > li > a.active,
+.nav-bar .nav-links > li > a[aria-current="page"],
+.nav-bar .nav-links > li > button.active {
+  background-color: var(--app-block);
+  color: #000;
 }
 
 .nav-bar .app-name:focus-visible,
-.nav-bar .nav-links a:focus-visible {
+.nav-bar .nav-links > li > :is(a, button):focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
   border-radius: var(--radius-sm);
 }
 
-/* Blue variant */
-.nav-bar--dark {
-  --nav-bg: var(--cascadia-blue);
+/* App actions on the right of the header (Ask, theme toggle, account).
+   The chrome is color-scheme: dark, so normal .btn classes render as
+   Dusk buttons here. */
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+/* After readouts, which already take the free space */
+.readouts + .nav-actions {
+  margin-left: var(--space-4);
+}
+
+.readouts {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.readout {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+}
+
+.readout::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  background-color: var(--flag, var(--color-text-muted));
+}
+
+@media (max-width: 640px) {
+  .nav-bar {
+    padding: 0 var(--space-4);
+    gap: var(--space-3);
+  }
+  .nav-bar .readout:not(:first-child) {
+    display: none;
+  }
+  .nav-bar .readouts + .nav-actions,
+  .nav-bar > :is(.readouts, .nav-actions) ~ .nav-burger {
+    margin-left: 0;
+  }
+}
+
+/* Phone drawer. Give .nav-links popover and an id, and add a burger:
+     <button class="nav-burger btn btn--ghost btn--icon" popovertarget="nav" aria-label="Menu">…</button>
+     <ul class="nav-links" id="nav" popover>…</ul>
+   Wide screens: the links sit in the header as usual and the burger hides.
+   Phones: the burger opens the links as a drawer from the right. The
+   browser handles outside click, Escape and focus; no JS. A single-page
+   app closes it on navigation: call hidePopover() on the list from a
+   link click. */
+.nav-bar .nav-burger {
+  display: none;
+  flex-shrink: 0;
+}
+.nav-bar > .nav-burger {
+  margin-left: auto;
+}
+.nav-bar > :is(.readouts, .nav-actions) ~ .nav-burger {
+  margin-left: var(--space-2);
+}
+
+@media (min-width: 641px) {
+  /* Undo the browser's popover box: here the list is the header's own */
+  .nav-bar .nav-links[popover] {
+    position: static;
+    inset: auto;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    overflow: visible;
+  }
+  .nav-bar .nav-links[popover]::backdrop {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .nav-bar .nav-burger {
+    display: inline-flex;
+  }
+  .nav-bar .nav-links[popover]:not(:popover-open) {
+    display: none;
+  }
+  .nav-bar .nav-links[popover]:popover-open {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(280px, 85vw);
+    height: 100dvh;
+    margin: 0;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--space-6) var(--space-3) calc(var(--space-6) + env(safe-area-inset-bottom));
+    overflow-y: auto;
+    background-color: var(--color-chrome);
+    color: var(--color-text);
+    border: 0;
+    border-left: 1px solid var(--color-border-strong);
+    box-shadow: var(--shadow-2);
+    animation: drawer-in var(--duration-base) var(--ease);
+  }
+  .nav-bar .nav-links[popover]:popover-open > li > :is(a, button) {
+    width: 100%;
+    text-align: left;
+    font-size: 0.875rem;
+    padding: 12px 14px;
+  }
+  .nav-bar .nav-links[popover]::backdrop {
+    background-color: rgba(0, 0, 0, 0.5);
+    animation: fade-in var(--duration-base) var(--ease);
+  }
+}
+@keyframes drawer-in {
+  from {
+    transform: translateX(100%);
+  }
 }
 
 /* ========================================
    TAB BAR (mobile bottom navigation)
    Shown below 640px; pair with .has-tab-bar
-   on <body> so content clears it.
+   on <body> so content clears it. Chrome,
+   active item filled with the app block.
    ======================================== */
 .tab-bar {
+  color-scheme: dark;
   position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
   display: none;
-  background-color: var(--color-surface);
-  border-top: 1px solid var(--color-border);
+  background-color: var(--color-chrome);
+  border-top: 1px solid color-mix(in srgb, var(--app-block) 55%, transparent);
   padding-bottom: env(safe-area-inset-bottom);
   z-index: 900;
 }
@@ -421,9 +687,11 @@ body {
   min-height: 56px;
   padding: var(--space-2) 0;
   justify-content: center;
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
   text-decoration: none;
   transition: color var(--duration-fast) var(--ease);
 }
@@ -437,19 +705,10 @@ body {
   color: var(--color-text);
 }
 
-.tab-bar-item.active {
-  color: var(--color-text);
-}
-
-.tab-bar-item.active::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 25%;
-  right: 25%;
-  height: 2px;
-  background-color: var(--app-accent);
-  border-radius: var(--radius-pill);
+.tab-bar-item.active,
+.tab-bar-item[aria-current="page"] {
+  background-color: var(--app-block);
+  color: #000;
 }
 
 .tab-bar-item:focus-visible {
@@ -459,23 +718,70 @@ body {
 }
 
 @media (max-width: 640px) {
-  .tab-bar { display: flex; }
-  .has-tab-bar { padding-bottom: calc(56px + env(safe-area-inset-bottom)); }
+  .tab-bar {
+    display: flex;
+  }
+  .has-tab-bar {
+    padding-bottom: calc(56px + env(safe-area-inset-bottom));
+  }
+}
+
+/* ========================================
+   PAGE HEAD (with the app's map)
+   Markup: <header class="page-head"><span class="eyebrow">…</span><h1 class="page-heading">…</h1></header>
+   ======================================== */
+.page-head {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: var(--space-8) 0 var(--space-6);
+}
+
+.page-head::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 30%;
+  z-index: -1;
+  /* The map is a black drawing used as a mask, tinted with --app-map-color,
+     and faded out on every side instead of a hard crop. A mask image must
+     be same-origin (or CORS-enabled). */
+  background-color: var(--app-map-color);
+  -webkit-mask-image:
+    var(--app-map), linear-gradient(to right, transparent, #000 35%, #000 88%, transparent),
+    linear-gradient(transparent, #000 14%, #000 86%, transparent);
+  -webkit-mask-composite: source-in;
+  -webkit-mask-size: cover;
+  -webkit-mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  mask-image:
+    var(--app-map), linear-gradient(to right, transparent, #000 35%, #000 88%, transparent),
+    linear-gradient(transparent, #000 14%, #000 86%, transparent);
+  mask-composite: intersect;
+  mask-size: cover;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  opacity: var(--app-map-opacity);
+  pointer-events: none;
 }
 
 /* ========================================
    BUTTONS
+   Primary is a plain square ink fill. One per view.
    ======================================== */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
+  height: 40px;
+  padding: 0 18px;
   font-family: var(--font-family);
-  font-size: 0.875rem;
-  font-weight: 500;
+  font-size: 0.75rem;
+  font-weight: 600;
   line-height: 1;
-  padding: 10px 20px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
   border-radius: var(--radius-md);
   border: 1px solid transparent;
   cursor: pointer;
@@ -498,75 +804,90 @@ body {
 }
 
 .btn:disabled {
-  opacity: 0.5;
+  opacity: 0.4;
   cursor: not-allowed;
   pointer-events: none;
 }
 
+/* Sizes (before the variants, so .btn--ghost keeps its own padding) */
+.btn--compact {
+  height: 32px;
+  padding: 0 12px;
+}
+.btn--large {
+  height: 52px;
+  padding: 0 24px;
+  font-size: 0.875rem;
+}
+
 /* Primary */
 .btn--primary {
-  background-color: var(--app-accent);
-  color: var(--color-on-accent);
-  border-color: var(--app-accent);
+  background-color: var(--color-action);
+  color: var(--color-on-action);
+  border-color: var(--color-action);
 }
 
 .btn--primary:hover {
-  background-color: var(--app-accent-hover);
-  border-color: var(--app-accent-hover);
-  box-shadow: var(--shadow-1);
+  background-color: var(--color-action-hover);
+  border-color: var(--color-action-hover);
 }
 
 .btn--primary:active {
-  background-color: var(--interactive-active);
-  border-color: var(--interactive-active);
-  color: #fff;
+  background-color: var(--color-action-active);
+  border-color: var(--color-action-active);
+  color: var(--color-on-action);
 }
 
 /* Secondary */
 .btn--secondary {
   background-color: transparent;
-  color: var(--color-brand-fg);
-  border-color: var(--color-brand-fg);
+  color: var(--color-text);
+  border-color: var(--color-border-strong);
 }
 
 .btn--secondary:hover {
-  background-color: var(--color-brand);
-  border-color: var(--color-brand);
-  color: #fff;
+  background-color: var(--color-surface-alt);
+  border-color: var(--color-text-muted);
+  color: var(--color-text);
 }
 
 /* Ghost */
 .btn--ghost {
   background-color: transparent;
-  color: var(--color-brand-fg);
+  color: var(--color-text);
   border-color: transparent;
+  padding: 0 10px;
 }
 
 .btn--ghost:hover {
-  background-color: var(--color-surface-alt);
+  background-color: color-mix(in srgb, var(--color-text) 8%, transparent);
 }
 
-/* Destructive */
+/* Destructive is an outline; it fills only inside a confirm dialog. */
 .btn--destructive {
-  background-color: var(--color-destructive);
-  color: #fff;
+  background-color: transparent;
+  color: var(--color-destructive-fg);
   border-color: var(--color-destructive);
 }
 
 .btn--destructive:hover {
-  opacity: 0.9;
-  box-shadow: var(--shadow-1);
+  background-color: color-mix(in srgb, var(--color-destructive) 14%, transparent);
 }
 
-/* Compact */
-.btn--compact {
-  padding: 8px 14px;
+.modal .btn--destructive,
+.btn--destructive.btn--confirm {
+  background-color: var(--color-destructive);
+  color: #fff;
+}
+
+/* Icon button: square, always aria-label */
+.btn--icon {
+  width: 40px;
+  padding: 0;
 }
 
 /* ========================================
    FLOATING ACTION BUTTON
-   Mobile-first primary action. Circular is
-   a sanctioned pill exception, like badges.
    ======================================== */
 .fab {
   position: fixed;
@@ -577,10 +898,10 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--app-accent);
-  color: var(--color-on-accent);
+  background-color: var(--color-action);
+  color: var(--color-on-action);
   border: none;
-  border-radius: var(--radius-pill);
+  border-radius: 0;
   font-size: 1.5rem;
   line-height: 1;
   box-shadow: var(--shadow-2);
@@ -593,7 +914,7 @@ body {
 }
 
 .fab:hover {
-  background-color: var(--app-accent-hover);
+  background-color: var(--color-action-hover);
   box-shadow: var(--shadow-3);
 }
 
@@ -613,13 +934,47 @@ body {
 }
 
 /* ========================================
-   CARDS
+   EMPTY STATE
+   An empty screen is an invitation to act.
+   ======================================== */
+.empty-state {
+  text-align: center;
+  padding: var(--space-16) var(--space-6);
+}
+
+.empty-state-icon {
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-4);
+}
+
+.empty-state-title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: var(--space-2);
+}
+
+.empty-state-description {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+  max-width: 400px;
+  margin: 0 auto var(--space-6);
+}
+
+/* ========================================
+   CARDS, CALLOUTS, SIGNS
    ======================================== */
 .card {
+  position: relative;
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  padding: var(--space-6);
+  padding: var(--space-4) var(--space-5);
   transition:
     box-shadow var(--duration-base) var(--ease),
     border-color var(--duration-base) var(--ease),
@@ -627,9 +982,7 @@ body {
 }
 
 .card--interactive:hover {
-  box-shadow: var(--shadow-1);
   border-color: var(--color-border-strong);
-  transform: translateY(-1px);
 }
 
 .card--surface {
@@ -643,7 +996,7 @@ body {
 .card .card-body {
   color: var(--color-text-secondary);
   font-size: 0.875rem;
-  line-height: 1.50;
+  line-height: 1.5;
 }
 
 .card-grid {
@@ -653,11 +1006,53 @@ body {
 }
 
 @media (max-width: 1024px) {
-  .card-grid { grid-template-columns: repeat(2, 1fr); }
+  .card-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 @media (max-width: 640px) {
-  .card-grid { grid-template-columns: 1fr; }
+  .card-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Corner tick (intensity 4+): a highlight bracket on the top-left corner */
+.ticked {
+  position: relative;
+}
+.ticked::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  width: 12px;
+  height: 12px;
+  border-top: 2px solid var(--color-highlight);
+  border-left: 2px solid var(--color-highlight);
+  pointer-events: none;
+}
+
+/* Callout: the chamfered sign. Next up, a PB, an empty state. Not interactive. */
+.callout {
+  position: relative;
+  background-color: var(--color-surface-alt);
+  border-left: 3px solid var(--flag-line, var(--color-highlight));
+  padding: var(--space-4) var(--space-5);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--chamfer)), calc(100% - var(--chamfer)) 100%, 0 100%);
+}
+
+/* Pit board: a big-number sign, readable across a room. Dark in both modes. */
+.pit-board {
+  color-scheme: dark;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  background-color: var(--color-chrome);
+  color: var(--color-text);
+  border-left: 4px solid var(--app-block);
+  padding: var(--space-4) var(--space-5);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%);
 }
 
 /* ========================================
@@ -669,9 +1064,11 @@ body {
 
 .form-label {
   display: block;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--color-text-secondary);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
   margin-bottom: var(--space-2);
 }
 
@@ -681,35 +1078,61 @@ body {
   font-family: var(--font-family);
   font-size: 1rem;
   font-weight: 400;
-  line-height: 1.50;
+  line-height: 1.5;
   color: var(--color-text);
   background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-input);
   border-radius: var(--radius-md);
   padding: 10px 12px;
-  transition: border-color var(--duration-fast) var(--ease), box-shadow var(--duration-fast) var(--ease);
+  transition:
+    border-color var(--duration-fast) var(--ease),
+    box-shadow var(--duration-fast) var(--ease);
+}
+
+/* Single-line fields match .btn (40px) so a field and its button line up */
+.form-input:not(textarea):not([multiple]) {
+  height: 40px;
+  padding-top: 0;
+  padding-bottom: 0;
 }
 
 .form-input::placeholder {
   color: var(--color-text-muted);
 }
 
-.form-input:focus {
-  outline: none;
-  border-color: var(--color-focus);
-  box-shadow: 0 0 0 2px rgba(65, 143, 222, 0.2);
+.form-input:hover:not(:disabled) {
+  border-color: var(--color-text-muted);
 }
 
+/* The ink edge and highlight bar are the focus indicator; no outer ring on text fields */
+.form-input:focus,
 .form-input:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-  box-shadow: none;
+  outline: none;
+  border-color: var(--color-text);
+  box-shadow: inset 3px 0 0 var(--color-highlight);
+}
+
+.form-input[aria-invalid="true"] {
+  border-color: var(--color-destructive);
+  box-shadow: inset 3px 0 0 var(--color-destructive);
+}
+.form-input[aria-invalid="true"]:focus {
+  border-color: var(--color-text);
 }
 
 .form-input:disabled {
   background-color: var(--color-surface-alt);
   color: var(--color-text-muted);
   cursor: not-allowed;
+}
+
+.form-help {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  margin-top: var(--space-1);
+}
+.form-help--error {
+  color: var(--color-destructive-fg);
 }
 
 textarea.form-input {
@@ -762,7 +1185,7 @@ select.form-input {
   width: 20px;
   height: 20px;
   background-color: var(--color-surface);
-  border: 1.5px solid var(--color-border-strong);
+  border: 1.5px solid var(--color-border-input);
   transition:
     background-color var(--duration-fast) var(--ease),
     border-color var(--duration-fast) var(--ease),
@@ -770,56 +1193,58 @@ select.form-input {
 }
 
 .form-checkbox {
-  border-radius: var(--radius-sm);
+  border-radius: 0;
 }
 
 .form-checkbox:checked {
-  background-color: var(--app-accent);
-  border-color: var(--app-accent);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%231A2332' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M2.5 6.5L5 9l4.5-5.5'/%3E%3C/svg%3E");
+  background-color: var(--color-action);
+  border-color: var(--color-action);
+  background-image: var(--check-mark);
   background-size: 12px 12px;
   background-position: center;
   background-repeat: no-repeat;
 }
 
+/* The one round thing: a radio has to read as a radio. */
 .form-radio {
-  border-radius: var(--radius-pill);
+  border-radius: 50%;
 }
 
 .form-radio:checked {
   border-width: 6px;
-  border-color: var(--app-accent);
+  border-color: var(--color-action);
 }
 
+/* Switch: a state, so on is the green flag, never gold or ink. */
 .switch {
   appearance: none;
   position: relative;
   width: 40px;
-  height: 24px;
-  background-color: var(--color-border-strong);
-  border-radius: var(--radius-pill);
+  height: 22px;
+  background-color: var(--color-border-input);
+  border-radius: 0;
   transition: background-color var(--duration-fast) var(--ease);
 }
 
 .switch::before {
-  content: '';
+  content: "";
   position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 20px;
-  height: 20px;
-  background-color: #fff;
-  border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-1);
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  background-color: light-dark(#ffffff, #c4c9d0);
+  border-radius: 0;
   transition: transform var(--duration-fast) var(--ease);
 }
 
 .switch:checked {
-  background-color: var(--app-accent);
+  background-color: var(--flag-green-fill);
 }
 
 .switch:checked::before {
-  transform: translateX(16px);
+  transform: translateX(18px);
+  background-color: #fff;
 }
 
 .form-checkbox:focus-visible,
@@ -836,11 +1261,74 @@ select.form-input {
   cursor: not-allowed;
 }
 
+/* Slider: native <input type="range" class="form-range">. The track fills
+   in ink up to the thumb when --fill is set (0%-100%); one line of script:
+     el.oninput = () => el.style.setProperty("--fill", `${(el.value - el.min) / (el.max - el.min) * 100}%`)
+   Firefox fills on its own. Without --fill the track is plain. */
+.form-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 20px;
+  background: none;
+  cursor: pointer;
+}
+.form-range::-webkit-slider-runnable-track {
+  height: 4px;
+  background:
+    linear-gradient(var(--color-text), var(--color-text)) 0 / var(--fill, 0%) 100% no-repeat,
+    var(--color-border);
+}
+.form-range::-moz-range-track {
+  height: 4px;
+  background: var(--color-border);
+}
+.form-range::-moz-range-progress {
+  height: 4px;
+  background: var(--color-text);
+}
+.form-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  background: var(--color-text);
+  border: 2px solid var(--color-bg);
+  box-shadow: 0 0 0 1px var(--color-text);
+}
+.form-range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 0;
+  background: var(--color-text);
+  border: 2px solid var(--color-bg);
+  box-shadow: 0 0 0 1px var(--color-text);
+}
+.form-range:focus-visible {
+  outline: none;
+}
+.form-range:focus-visible::-webkit-slider-thumb {
+  box-shadow:
+    0 0 0 1px var(--color-text),
+    0 0 0 4px var(--color-focus);
+}
+.form-range:focus-visible::-moz-range-thumb {
+  box-shadow:
+    0 0 0 1px var(--color-text),
+    0 0 0 4px var(--color-focus);
+}
+.form-range:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 /* ========================================
    TABLES
+   Status per row: put .edge.flag-* on the first <td>
    ======================================== */
 .table-container {
   overflow-x: auto;
+  background-color: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
 }
@@ -853,15 +1341,15 @@ table {
 }
 
 thead th {
-  background-color: var(--color-surface-alt);
-  color: var(--color-text-secondary);
-  font-size: 0.75rem;
-  font-weight: 500;
+  background-color: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: 0.6875rem;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.14em;
   text-align: left;
   padding: 12px 16px;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border-strong);
 }
 
 tbody td {
@@ -870,8 +1358,8 @@ tbody td {
   color: var(--color-text);
 }
 
-tbody tr:nth-child(even) {
-  background-color: var(--color-bg);
+tbody tr:hover {
+  background-color: var(--color-surface-alt);
 }
 
 tbody tr:last-child td {
@@ -879,41 +1367,155 @@ tbody tr:last-child td {
 }
 
 /* ========================================
-   BADGES & TAGS
+   STATS
    ======================================== */
-.badge {
+.stat-card {
+  text-align: left;
+  box-shadow: inset 0 -3px 0 var(--flag-line, transparent);
+}
+
+.stat-value {
+  font-family: var(--font-display);
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.pit-board .stat-value {
+  font-size: 3.5rem;
+}
+
+.stat-label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  margin-top: var(--space-1);
+}
+
+/* Countdown: time left, in Saira numerals that don't shift as they tick.
+   Markup: <span class="countdown">T−1:12</span>, or with units:
+   <span class="countdown">02<span class="countdown-unit">D</span>14<span class="countdown-unit">H</span></span>
+   Highlight by default; .flag-red (and .live) when it's close. The app runs the clock. */
+.countdown {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 2.25rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--flag-text, var(--color-highlight));
+}
+.countdown-unit {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 0.6875rem;
+  color: var(--color-text-muted);
+  margin-right: 6px;
+}
+.countdown.live {
+  animation: live-pulse 1.6s var(--ease) infinite;
+}
+
+/* ========================================
+   FLAGS
+   Set a flag on any element; components read --flag / --flag-text.
+     .edge       left edge stripe (rows, list items, cards)
+     .stat-card  bottom bar
+     .badge      plate text color
+     .readout    status dot
+     .callout    left edge
+   ======================================== */
+.flag-red {
+  --flag: var(--flag-red-fill);
+  --flag-line: var(--flag-red-line);
+  --flag-text: var(--flag-red);
+}
+.flag-yellow {
+  --flag: var(--flag-yellow-fill);
+  --flag-line: var(--flag-yellow-line);
+  --flag-text: var(--flag-yellow);
+}
+.flag-green {
+  --flag: var(--flag-green-fill);
+  --flag-line: var(--flag-green-line);
+  --flag-text: var(--flag-green);
+}
+.flag-blue {
+  --flag: var(--flag-blue-fill);
+  --flag-line: var(--flag-blue-line);
+  --flag-text: var(--flag-blue);
+}
+.flag-purple {
+  --flag: var(--flag-purple-fill);
+  --flag-line: var(--flag-purple-line);
+  --flag-text: var(--flag-purple);
+}
+.flag-gray {
+  --flag: var(--flag-gray-fill);
+  --flag-line: var(--flag-gray-line);
+  --flag-text: var(--flag-gray);
+}
+
+.edge {
+  box-shadow: inset 3px 0 0 var(--flag-line, var(--color-border-strong));
+}
+
+/* ========================================
+   BADGES (plates)
+   Square, outlined, display caps. .badge--solid fills.
+   ======================================== */
+.badge,
+.plate {
   display: inline-flex;
   align-items: center;
-  font-size: 0.75rem;
-  font-weight: 500;
-  line-height: 1;
-  padding: 4px 10px;
-  border-radius: var(--radius-pill);
+  padding: 2px 8px;
+  border: 1px solid currentColor;
+  border-radius: 0;
+  background-color: transparent;
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--flag-text, var(--color-text-secondary));
 }
-
 .badge--neutral {
-  background-color: var(--tint-neutral-bg);
-  color: var(--tint-neutral-fg);
+  color: var(--flag-gray);
 }
-
 .badge--positive {
-  background-color: var(--tint-positive-bg);
-  color: var(--tint-positive-fg);
+  color: var(--flag-green);
 }
-
 .badge--warning {
-  background-color: var(--tint-warning-bg);
-  color: var(--tint-warning-fg);
+  color: var(--flag-yellow);
 }
-
 .badge--negative {
-  background-color: var(--tint-negative-bg);
-  color: var(--tint-negative-fg);
+  color: var(--flag-red);
+}
+.badge--info {
+  color: var(--flag-blue);
+}
+.badge--pb {
+  color: var(--flag-purple);
+}
+.badge--accent {
+  color: var(--color-text);
 }
 
-.badge--accent {
-  background-color: var(--app-accent);
-  color: var(--color-on-accent);
+.badge--solid {
+  background-color: var(--flag, var(--color-action));
+  border-color: var(--flag, var(--color-action));
+  color: #fff;
+}
+.badge--solid.flag-yellow {
+  color: #15181c;
 }
 
 /* ========================================
@@ -925,42 +1527,109 @@ tbody tr:last-child td {
   gap: var(--space-3);
   padding: var(--space-4) var(--space-5);
   border-radius: var(--radius-lg);
+  border-left: 3px solid var(--tint-neutral-fg);
   background-color: var(--color-surface-alt);
   color: var(--color-text-secondary);
   font-size: 0.875rem;
-  line-height: 1.50;
+  line-height: 1.5;
 }
 
 .alert .alert-title {
-  font-weight: 500;
   display: block;
   margin-bottom: var(--space-1);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 .alert--info {
   background-color: var(--tint-info-bg);
-  color: var(--tint-info-fg);
+  border-left-color: var(--flag-blue-fill);
+  color: var(--color-text);
 }
-
 .alert--positive {
   background-color: var(--tint-positive-bg);
-  color: var(--tint-positive-fg);
+  border-left-color: var(--flag-green-fill);
+  color: var(--color-text);
 }
-
 .alert--warning {
   background-color: var(--tint-warning-bg);
-  color: var(--tint-warning-fg);
+  border-left-color: var(--flag-yellow-line);
+  color: var(--color-text);
 }
-
 .alert--negative {
   background-color: var(--tint-negative-bg);
-  color: var(--tint-negative-fg);
+  border-left-color: var(--flag-red-fill);
+  color: var(--color-text);
+}
+.alert--info .alert-title {
+  color: var(--flag-blue);
+}
+.alert--positive .alert-title {
+  color: var(--flag-green);
+}
+.alert--warning .alert-title {
+  color: var(--flag-yellow);
+}
+.alert--negative .alert-title {
+  color: var(--flag-red);
+}
+
+/* Hazard hatch: a warning stripe. Intensity 4+ only. */
+.alert--hatch {
+  border-left-width: 0;
+  padding-left: 0;
+}
+.alert--hatch::before {
+  content: "";
+  flex: 0 0 36px;
+  align-self: stretch;
+  margin: calc(-1 * var(--space-4)) 0;
+  background: repeating-linear-gradient(-45deg, var(--flag-yellow-fill) 0 5px, transparent 5px 12px);
+}
+
+/* Flash: one double pulse of the alert's flag when it first appears.
+   Only for something that just changed; never decoration. Replays
+   whenever the class is added again. */
+.alert--flash {
+  position: relative;
+}
+.alert--flash::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: var(--alert-flash, var(--tint-neutral-fg));
+  opacity: 0;
+  animation: alert-flash 900ms var(--ease) 1;
+}
+.alert--info {
+  --alert-flash: var(--flag-blue-line);
+}
+.alert--positive {
+  --alert-flash: var(--flag-green-line);
+}
+.alert--warning {
+  --alert-flash: var(--flag-yellow-line);
+}
+.alert--negative {
+  --alert-flash: var(--flag-red-fill);
+}
+@keyframes alert-flash {
+  15%,
+  55% {
+    opacity: 0.28;
+  }
+  35%,
+  100% {
+    opacity: 0;
+  }
 }
 
 /* ========================================
    TOASTS
-   Transient confirmations. Inverted surface
-   so they read above any page.
+   Transient confirmations. Chrome-dark in both modes.
    Markup: <div class="toast-stack"><div class="toast">…</div></div>
    ======================================== */
 .toast-stack {
@@ -975,11 +1644,13 @@ tbody tr:last-child td {
 }
 
 .toast {
+  color-scheme: dark;
   display: inline-flex;
   align-items: center;
   gap: var(--space-4);
-  background-color: var(--color-text);
-  color: var(--color-surface);
+  background-color: var(--color-chrome);
+  color: var(--color-text);
+  border: 1px solid var(--color-border-strong);
   font-size: 0.875rem;
   font-weight: 400;
   padding: var(--space-3) var(--space-5);
@@ -988,14 +1659,17 @@ tbody tr:last-child td {
 }
 
 .toast .toast-action {
-  color: var(--app-accent);
-  font-weight: 500;
-  text-decoration: none;
+  color: var(--color-text);
+  font-family: var(--font-family);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 3px;
   cursor: pointer;
   background: none;
   border: none;
-  font-family: var(--font-family);
-  font-size: 0.875rem;
 }
 
 @media (max-width: 640px) {
@@ -1010,9 +1684,7 @@ tbody tr:last-child td {
 }
 
 /* ========================================
-   TABS
-   In-page section switching. Same accent
-   underline language as nav active links.
+   TABS, SEGMENTED, MENU, BREADCRUMBS
    ======================================== */
 .tabs {
   display: flex;
@@ -1023,8 +1695,10 @@ tbody tr:last-child td {
 
 .tab {
   font-family: var(--font-family);
-  font-size: 0.875rem;
-  font-weight: 500;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: var(--color-text-secondary);
   background: none;
   border: none;
@@ -1034,7 +1708,9 @@ tbody tr:last-child td {
   cursor: pointer;
   white-space: nowrap;
   text-decoration: none;
-  transition: color var(--duration-fast) var(--ease), border-color var(--duration-fast) var(--ease);
+  transition:
+    color var(--duration-fast) var(--ease),
+    border-color var(--duration-fast) var(--ease);
 }
 
 .tab:hover {
@@ -1044,7 +1720,7 @@ tbody tr:last-child td {
 .tab.active,
 .tab[aria-selected="true"] {
   color: var(--color-text);
-  border-bottom-color: var(--app-accent);
+  border-bottom-color: var(--color-text);
 }
 
 .tab:focus-visible {
@@ -1053,16 +1729,58 @@ tbody tr:last-child td {
   border-radius: var(--radius-sm);
 }
 
-/* ========================================
-   MENU (dropdown panel)
-   Pair with <details>, a popover, or app JS.
-   ======================================== */
+/* Segmented control: pick one of a few views or ranges (30 days / 90 days).
+   A selection, not an action: selected looks like the active tab, never the primary fill.
+   Markup: <div class="segmented" role="group" aria-label="Range">
+             <button type="button" aria-pressed="true">30 days</button> ...
+           </div> */
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--color-border-strong);
+}
+.segmented > :is(button, a) {
+  height: 38px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+  background: none;
+  border: 0;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    color var(--duration-fast) var(--ease),
+    background-color var(--duration-fast) var(--ease);
+}
+.segmented > :is(button, a) + :is(button, a) {
+  border-left: 1px solid var(--color-border-strong);
+}
+.segmented > :is(button, a):hover {
+  color: var(--color-text);
+}
+.segmented > :is([aria-pressed="true"], [aria-current], .active) {
+  color: var(--color-text);
+  background-color: var(--color-surface-alt);
+  box-shadow: inset 0 -2px 0 var(--color-text);
+}
+.segmented > :is(button, a):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+/* Menu (dropdown panel). Pair with <details>, a popover, or app JS. */
 .menu {
   min-width: 180px;
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-1);
+  box-shadow: var(--shadow-2);
   padding: var(--space-2);
 }
 
@@ -1104,99 +1822,17 @@ tbody tr:last-child td {
   margin: var(--space-2) calc(-1 * var(--space-2));
 }
 
-/* ========================================
-   PROGRESS
-   Markup: <div class="progress"><div class="progress-fill" style="width: 60%"></div></div>
-   ======================================== */
-.progress {
-  height: 8px;
-  background-color: var(--color-surface-alt);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  overflow: hidden;
-}
-
-.progress-fill {
-  height: 100%;
-  background-color: var(--app-accent);
-  border-radius: var(--radius-pill);
-  transition: width var(--duration-base) var(--ease);
-}
-
-/* ========================================
-   SKELETON (loading placeholders)
-   Shimmer stops under prefers-reduced-motion.
-   ======================================== */
-.skeleton {
-  position: relative;
-  overflow: hidden;
-  background-color: var(--color-surface-alt);
-  border-radius: var(--radius-md);
-}
-
-.skeleton::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent, var(--skeleton-shimmer), transparent);
-  animation: skeleton-shimmer 1.6s var(--ease) infinite;
-}
-
-.skeleton--text {
-  height: 0.875em;
-  border-radius: var(--radius-sm);
-}
-
-.skeleton--circle {
-  border-radius: var(--radius-pill);
-}
-
-@keyframes skeleton-shimmer {
-  to { transform: translateX(100%); }
-}
-
-/* ========================================
-   EMPTY STATE
-   An empty screen is an invitation to act.
-   ======================================== */
-.empty-state {
-  text-align: center;
-  padding: var(--space-16) var(--space-6);
-}
-
-.empty-state-icon {
-  font-size: 2rem;
-  line-height: 1;
-  color: var(--color-text-muted);
-  margin-bottom: var(--space-4);
-}
-
-.empty-state-title {
-  font-size: 1.125rem;
-  font-weight: 500;
-  line-height: 1.40;
-  margin-bottom: var(--space-2);
-}
-
-.empty-state-description {
-  font-size: 0.875rem;
-  color: var(--color-text-secondary);
-  max-width: 400px;
-  margin: 0 auto var(--space-6);
-}
-
-/* ========================================
-   BREADCRUMBS
-   Markup: <ol class="breadcrumbs"><li><a href>Home</a></li><li aria-current="page">Here</li></ol>
-   ======================================== */
+/* Breadcrumbs.
+   Markup: <ol class="breadcrumbs"><li><a href>Home</a></li><li aria-current="page">Here</li></ol> */
 .breadcrumbs {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: var(--space-2);
   list-style: none;
-  font-size: 0.875rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
 }
 
 .breadcrumbs li {
@@ -1207,7 +1843,7 @@ tbody tr:last-child td {
 }
 
 .breadcrumbs li:not(:last-child)::after {
-  content: '/';
+  content: "//";
   color: var(--color-text-muted);
 }
 
@@ -1228,25 +1864,207 @@ tbody tr:last-child td {
 }
 
 /* ========================================
-   STAT CARD
+   COLLAPSIBLE, POPOVER
    ======================================== */
-.stat-card {
-  text-align: center;
+/* Collapsible: native <details class="collapsible"><summary>…</summary>
+   <div class="collapsible-body">…</div></details>. No JS. Stacked ones
+   read as an accordion; a shared name="" keeps one open at a time. */
+.collapsible {
+  /* Height reads best on an even curve; --ease rushes, then drags */
+  --collapsible-motion: 260ms cubic-bezier(0.4, 0, 0.2, 1);
+  border-top: 1px solid var(--color-border);
 }
-
-.stat-value {
-  font-size: 2rem;
-  font-weight: 300;
-  color: var(--color-brand-fg);
-  line-height: 1.20;
-  font-variant-numeric: tabular-nums;
+.collapsible:not(:has(+ .collapsible)) {
+  border-bottom: 1px solid var(--color-border);
 }
-
-.stat-label {
+.collapsible > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 12px 4px;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--font-mono);
   font-size: 0.75rem;
-  font-weight: 500;
+  text-transform: uppercase;
+  color: var(--color-text);
+  transition: color var(--duration-fast) var(--ease);
+}
+.collapsible > summary::-webkit-details-marker {
+  display: none;
+}
+.collapsible > summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-right: 4px;
+  flex-shrink: 0;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform var(--collapsible-motion);
+}
+.collapsible[open] > summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+.collapsible > summary:hover {
+  color: var(--color-highlight);
+}
+.collapsible > summary:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.collapsible-body {
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 4px;
+  opacity: 0;
   color: var(--color-text-secondary);
-  margin-top: var(--space-1);
+  font-size: 0.9375rem;
+  transition: opacity var(--collapsible-motion);
+}
+/* Bottom space as content, so it's clipped with the rest (padding can't shrink below itself) */
+.collapsible-body::after {
+  content: "";
+  display: block;
+  height: var(--space-4);
+}
+.collapsible[open] .collapsible-body {
+  opacity: 1;
+}
+/* Open and shut: a grid row grows from 0fr to 1fr (the content's own
+   height), so nothing animates to height: auto. content-visibility keeps
+   the body drawn until it has shrunk. Browsers without ::details-content
+   just snap. */
+.collapsible::details-content {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition:
+    grid-template-rows var(--collapsible-motion),
+    content-visibility var(--collapsible-motion) allow-discrete;
+}
+.collapsible[open]::details-content {
+  grid-template-rows: 1fr;
+}
+@media (prefers-reduced-motion: reduce) {
+  .collapsible::details-content {
+    transition: none;
+  }
+}
+
+/* Popover: <button popovertarget="x">…</button> <div class="popover" id="x" popover>…</div>.
+   The browser handles outside click, Escape and focus; no JS. Sits under
+   its button and flips when there's no room; centered where anchoring
+   isn't supported. */
+.popover {
+  margin: auto;
+  max-width: min(320px, 90vw);
+  padding: var(--space-4);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border-strong);
+  box-shadow: var(--shadow-2);
+}
+.popover:popover-open {
+  animation: settle-in var(--duration-fast) var(--ease);
+}
+@supports (position-area: bottom) {
+  .popover {
+    inset: auto;
+    margin: 6px 0;
+    position-area: bottom span-right;
+    position-try-fallbacks: flip-block, flip-inline;
+  }
+}
+
+/* ========================================
+   PROGRESS
+   Markup: <div class="progress"><div class="progress-fill" style="width: 60%"></div></div>
+   ======================================== */
+.progress {
+  height: 6px;
+  background-color: var(--color-border);
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background-color: var(--flag-line, var(--color-action));
+  border-radius: 0;
+  transition: width var(--duration-base) var(--ease);
+}
+
+/* Meter: a level or quantity (storage, battery, load), not a task finishing.
+   Segments tell it apart from .progress; .flag-* marks a threshold.
+   Markup: <div class="meter" style="--value: .42" role="meter"
+           aria-valuenow="42" aria-valuemin="0" aria-valuemax="100" aria-label="Storage"></div>
+   --value is 0 to 1; --segments sets the count (10; 5 on .meter--compact). */
+.meter {
+  --segments: 10;
+  position: relative;
+  height: 10px;
+  background-color: var(--color-border);
+  -webkit-mask: repeating-linear-gradient(
+    90deg,
+    #000 0 calc(100% / var(--segments) - 2px),
+    transparent 0 calc(100% / var(--segments))
+  );
+  mask: repeating-linear-gradient(
+    90deg,
+    #000 0 calc(100% / var(--segments) - 2px),
+    transparent 0 calc(100% / var(--segments))
+  );
+}
+.meter::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--value, 0) * 100%);
+  background-color: var(--flag-line, var(--color-text));
+  transition: width var(--duration-base) var(--ease);
+}
+.meter--compact {
+  --segments: 5;
+  height: 6px;
+}
+
+/* ========================================
+   SKELETON (loading placeholders)
+   Shimmer stops under prefers-reduced-motion.
+   ======================================== */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  /* A tint of the text color shows on any surface, alt surfaces included */
+  background-color: color-mix(in srgb, var(--color-text) 9%, transparent);
+  border-radius: var(--radius-md);
+}
+
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, var(--skeleton-shimmer), transparent);
+  animation: skeleton-shimmer 1.6s var(--ease) infinite;
+}
+
+.skeleton--text {
+  height: 0.875em;
+  border-radius: var(--radius-sm);
+}
+
+.skeleton--circle {
+  border-radius: 0;
+}
+
+@keyframes skeleton-shimmer {
+  to {
+    transform: translateX(100%);
+  }
 }
 
 /* ========================================
@@ -1268,18 +2086,13 @@ tbody tr:last-child td {
 
 .modal {
   background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-top: 3px solid var(--color-text);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-3);
   padding: var(--space-8);
   max-width: 480px;
   width: 90%;
-}
-
-.modal-title {
-  font-size: 1.5rem;
-  font-weight: 500;
-  line-height: 1.40;
-  margin-bottom: var(--space-4);
 }
 
 .modal-body {
@@ -1307,11 +2120,10 @@ tbody tr:last-child td {
    ======================================== */
 .hero {
   padding: var(--space-16) 0 var(--space-12);
-  text-align: center;
+  text-align: left;
 }
 
 .hero .display-hero {
-  color: var(--color-brand-fg);
   margin-bottom: var(--space-4);
 }
 
@@ -1319,35 +2131,111 @@ tbody tr:last-child td {
   font-size: 1.125rem;
   color: var(--color-text-secondary);
   max-width: 600px;
-  margin: 0 auto;
   line-height: 1.65;
 }
 
 /* ========================================
-   INLINE CODE
+   INTENSITY 1
+   <html data-intensity="1">: the look only in the chrome.
+   Sentence-case headings; readouts stay but drop their dot.
+   Levels 2-5 are a matter of which classes the app uses
+   (DESIGN.md). No level hides content: it only turns it down.
    ======================================== */
-code {
-  font-family: 'SF Mono', 'Fira Code', monospace;
-  font-size: 0.8125em;
-  background-color: var(--color-surface-alt);
-  padding: 2px 6px;
-  border-radius: var(--radius-sm);
-  color: var(--color-code-fg);
+[data-intensity="1"] :is(.display-hero, .page-heading, .section-heading, .modal-title, .empty-state-title) {
+  text-transform: none;
+  letter-spacing: 0;
+}
+[data-intensity="1"] .readout::before {
+  display: none;
+}
+
+/* ========================================
+   MOTION
+   Snap, then settle. Pulse only for live states.
+   ======================================== */
+.live::before {
+  animation: live-pulse 1.6s var(--ease) infinite;
+}
+@keyframes live-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* Enter and leave: a fade with a 4px settle (the backdrop just fades).
+   Toasts and modals play it on their own when shown. To remove one, add
+   .is-leaving (keep .is-visible on a backdrop) and take it out on the
+   element's own animationend. Reduced motion makes both instant. */
+.toast,
+.modal-backdrop.is-visible .modal {
+  animation: settle-in var(--duration-fast) var(--ease);
+}
+.toast.is-leaving,
+.modal-backdrop.is-leaving .modal {
+  animation: settle-out var(--duration-fast) var(--ease) forwards;
+}
+.modal-backdrop.is-visible {
+  animation: fade-in var(--duration-fast) var(--ease);
+}
+.modal-backdrop.is-leaving {
+  animation: fade-out var(--duration-fast) var(--ease) forwards;
+}
+@keyframes settle-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes settle-out {
+  to {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
 }
 
 /* ========================================
    UTILITIES
    ======================================== */
-.text-muted { color: var(--color-text-secondary); }
-.text-driftwood { color: var(--color-text-muted); }
-.text-green { color: var(--color-brand-fg); }
-.text-accent { color: var(--app-accent); }
-.text-small { font-size: 0.875rem; }
-.mb-2 { margin-bottom: var(--space-2); }
-.mb-4 { margin-bottom: var(--space-4); }
-.mb-6 { margin-bottom: var(--space-6); }
-.mb-8 { margin-bottom: var(--space-8); }
-.mt-4 { margin-top: var(--space-4); }
+.text-muted {
+  color: var(--color-text-secondary);
+}
+.text-driftwood {
+  color: var(--color-text-muted);
+}
+.text-green {
+  color: var(--color-brand-fg);
+}
+.text-accent {
+  color: var(--app-accent);
+}
+.text-small {
+  font-size: 0.875rem;
+}
+.mb-2 {
+  margin-bottom: var(--space-2);
+}
+.mb-4 {
+  margin-bottom: var(--space-4);
+}
+.mb-6 {
+  margin-bottom: var(--space-6);
+}
+.mb-8 {
+  margin-bottom: var(--space-8);
+}
+.mt-4 {
+  margin-top: var(--space-4);
+}
 
 .visually-hidden {
   position: absolute;
