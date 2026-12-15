@@ -1,515 +1,991 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en" data-theme="auto">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#08090b">
-<title>Cascadia</title>
-<link rel="stylesheet" href="cascadia.css">
-<style>
-  /* Demo-page layout only. Nothing here is part of the system. */
-  .demo-bar { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: end; padding: var(--space-4) var(--space-10); background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
-  .demo-bar .form-group { margin: 0; flex: 1 1 160px; max-width: 240px; }
-  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); }
-  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); }
-  .row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
-  .stack { display: flex; flex-direction: column; gap: var(--space-3); }
-  .demo-section { margin-bottom: var(--space-12); }
-  .demo-section > .section-heading { border-bottom: 1px solid var(--color-border); padding-bottom: var(--space-2); margin-bottom: var(--space-5); }
-  .demo-section > .label { margin-bottom: var(--space-3); }
-  .page-container { max-width: 1200px; padding: var(--space-6) var(--space-10); }
-  .page-container > nav { margin-bottom: var(--space-2); }
-  .grid-2 .section-heading { margin-bottom: var(--space-4); }
-  .icon { width: 1em; height: 1em; flex-shrink: 0; }
-  /* The nav's dropdown menu sits under the header, below its trigger (placed by the script below).
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#08090b" />
+    <title>Cascadia</title>
+    <link rel="stylesheet" href="cascadia.css" />
+    <style>
+      /* Demo-page layout only. Nothing here is part of the system. */
+      .demo-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-4);
+        align-items: end;
+        padding: var(--space-4) var(--space-10);
+        background: var(--color-surface);
+        border-bottom: 1px solid var(--color-border);
+      }
+      .demo-bar .form-group {
+        margin: 0;
+        flex: 1 1 160px;
+        max-width: 240px;
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-6);
+      }
+      .grid-4 {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: var(--space-3);
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-3);
+        align-items: center;
+      }
+      .stack {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3);
+      }
+      .demo-section {
+        margin-bottom: var(--space-12);
+      }
+      .demo-section > .section-heading {
+        border-bottom: 1px solid var(--color-border);
+        padding-bottom: var(--space-2);
+        margin-bottom: var(--space-5);
+      }
+      .demo-section > .label {
+        margin-bottom: var(--space-3);
+      }
+      .page-container {
+        max-width: 1200px;
+        padding: var(--space-6) var(--space-10);
+      }
+      .page-container > nav {
+        margin-bottom: var(--space-2);
+      }
+      .grid-2 .section-heading {
+        margin-bottom: var(--space-4);
+      }
+      .icon {
+        width: 1em;
+        height: 1em;
+        flex-shrink: 0;
+      }
+      /* The nav's dropdown menu sits under the header, below its trigger (placed by the script below).
      In the phone drawer it opens in place under the trigger. */
-  #records-menu { position: absolute; top: calc(100% + 4px); z-index: 950; }
-  @media (max-width: 640px) { #records-menu { position: static; margin: 4px 0 8px; } }
-  /* Timing rows: time, type plate, outcome. Built from .edge, .flag-*, .mono and .badge. */
-  .timing { list-style: none; background: var(--color-surface); border: 1px solid var(--color-border); }
-  .timing li { display: grid; grid-template-columns: 4.5rem 8rem 1fr; gap: var(--space-4); align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--color-border); font-size: 0.875rem; }
-  .timing li:last-child { border-bottom: 0; }
-  .timing .badge { justify-self: start; }
-  .meter-row { display: grid; grid-template-columns: 5rem 1fr 3rem; gap: var(--space-3); align-items: center; font-size: 0.8125rem; }
-  .meter-row .mono { text-align: right; }
-  /* The "Box this lap" sign: a callout below 5, a pit board at 5. */
-  [data-at^="5:"] { display: flex; flex-direction: column; gap: 2px; }
-  .pit-board .label { color: var(--flag-yellow-fill); }
-  /* The FAB is a phone pattern; the demo shows it only at phone width. */
-  .fab { display: none; }
-  @media (max-width: 640px) { .fab { display: inline-flex; } }
-  @media (max-width: 800px) {
-    .grid-2, .grid-4 { grid-template-columns: 1fr; }
-    .page-container { padding: var(--space-4); }
-    .demo-bar { padding: var(--space-4); }
-    .demo-bar .form-group { max-width: none; }
-    .timing li { grid-template-columns: 4rem 1fr; }
-    .timing li > :last-child { grid-column: 1 / -1; }
-  }
-</style>
-</head>
-<body class="has-tab-bar">
-
-<form class="demo-bar" aria-label="Demo settings" onsubmit="return false">
-  <div class="form-group">
-    <label class="form-label" for="theme">Theme</label>
-    <select id="theme" class="form-input">
-      <option value="auto">Follow the system</option>
-      <option value="dark">Dusk (dark)</option>
-      <option value="light">Dawn (light)</option>
-    </select>
-  </div>
-  <div class="form-group">
-    <label class="form-label" for="color">Identity color</label>
-    <select id="color" class="form-input"></select>
-  </div>
-  <div class="form-group">
-    <label class="form-label" for="map">Map</label>
-    <select id="map" class="form-input"></select>
-  </div>
-  <div class="form-group">
-    <label class="form-label" for="intensity">Intensity</label>
-    <select id="intensity" class="form-input">
-      <option value="1">1 · Chrome only</option>
-      <option value="2">2 · Display caps</option>
-      <option value="3">3 · Mono, numbered labels</option>
-      <option value="4">4 · Ticks, plates, timing</option>
-      <option value="5">5 · Kiosk signs</option>
-    </select>
-  </div>
-</form>
-
-<nav class="nav-bar" aria-label="Main">
-  <a class="app-name" href="#"><span id="glyph"></span><span id="app-label">Cascadia</span></a>
-  <ul class="nav-links" id="nav" popover>
-    <li><a href="#" class="active" aria-current="page">Dashboard</a></li>
-    <li><a href="#">Captures</a></li>
-    <li><a href="#">Tasks</a></li>
-    <li><button type="button" id="records-trigger" aria-expanded="false" aria-controls="records-menu">Records <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="m6 9 6 6 6-6"/></svg></button>
-      <!-- The menu sits in its trigger's <li>; nav-link styles don't reach it. -->
-      <div class="menu" id="records-menu" role="menu" hidden>
-        <a href="#" class="menu-item" role="menuitem">People</a>
-        <a href="#" class="menu-item" role="menuitem">Meetings</a>
-        <a href="#" class="menu-item" role="menuitem">Syntheses</a>
-        <hr class="menu-divider">
-        <button type="button" class="menu-item menu-item--destructive" role="menuitem">Clear history</button>
+      #records-menu {
+        position: absolute;
+        top: calc(100% + 4px);
+        z-index: 950;
+      }
+      @media (max-width: 640px) {
+        #records-menu {
+          position: static;
+          margin: 4px 0 8px;
+        }
+      }
+      /* Timing rows: time, type plate, outcome. Built from .edge, .flag-*, .mono and .badge. */
+      .timing {
+        list-style: none;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+      }
+      .timing li {
+        display: grid;
+        grid-template-columns: 4.5rem 8rem 1fr;
+        gap: var(--space-4);
+        align-items: center;
+        padding: 10px 16px;
+        border-bottom: 1px solid var(--color-border);
+        font-size: 0.875rem;
+      }
+      .timing li:last-child {
+        border-bottom: 0;
+      }
+      .timing .badge {
+        justify-self: start;
+      }
+      .meter-row {
+        display: grid;
+        grid-template-columns: 5rem 1fr 3rem;
+        gap: var(--space-3);
+        align-items: center;
+        font-size: 0.8125rem;
+      }
+      .meter-row .mono {
+        text-align: right;
+      }
+      /* The "Box this lap" sign: a callout below 5, a pit board at 5. */
+      [data-at^="5:"] {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .pit-board .label {
+        color: var(--flag-yellow-fill);
+      }
+      /* The FAB is a phone pattern; the demo shows it only at phone width. */
+      .fab {
+        display: none;
+      }
+      @media (max-width: 640px) {
+        .fab {
+          display: inline-flex;
+        }
+      }
+      @media (max-width: 800px) {
+        .grid-2,
+        .grid-4 {
+          grid-template-columns: 1fr;
+        }
+        .page-container {
+          padding: var(--space-4);
+        }
+        .demo-bar {
+          padding: var(--space-4);
+        }
+        .demo-bar .form-group {
+          max-width: none;
+        }
+        .timing li {
+          grid-template-columns: 4rem 1fr;
+        }
+        .timing li > :last-child {
+          grid-column: 1 / -1;
+        }
+      }
+    </style>
+  </head>
+  <body class="has-tab-bar">
+    <form class="demo-bar" aria-label="Demo settings" onsubmit="return false">
+      <div class="form-group">
+        <label class="form-label" for="theme">Theme</label>
+        <select id="theme" class="form-input">
+          <option value="auto">Follow the system</option>
+          <option value="dark">Dusk (dark)</option>
+          <option value="light">Dawn (light)</option>
+        </select>
       </div>
-    </li>
-  </ul>
-  <div class="readouts">
-    <span class="readout flag-green" data-at="3:live">Synced</span>
-    <span class="readout flag-yellow">1 retrying</span>
-  </div>
-  <div class="nav-actions">
-    <button type="button" class="btn btn--secondary btn--compact">Ask</button>
-  </div>
-  <button type="button" class="nav-burger btn btn--ghost btn--icon" popovertarget="nav" aria-label="Menu"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-</nav>
-
-<main class="page-container">
-  <nav aria-label="Breadcrumb">
-    <ol class="breadcrumbs">
-      <li><a href="#">Home</a></li>
-      <li><a href="#">Records</a></li>
-      <li aria-current="page">Timeline</li>
-    </ol>
-  </nav>
-  <header class="page-head">
-    <span class="eyebrow">Saturday // Dec 13</span>
-    <h1 class="page-heading">Timeline</h1>
-  </header>
-
-  <section class="demo-section" aria-labelledby="h-stats">
-    <h2 class="section-heading" id="h-stats">Stats &amp; flags</h2>
-    <div class="grid-4">
-      <div class="card stat-card flag-red" data-at="4:ticked"><div class="stat-label">Open</div><div class="stat-value">03</div></div>
-      <div class="card stat-card flag-yellow"><div class="stat-label">Attention</div><div class="stat-value">01</div></div>
-      <div class="card stat-card flag-blue"><div class="stat-label">In PR</div><div class="stat-value">02</div></div>
-      <div class="card stat-card flag-purple"><div class="stat-label">Resolved · 30d</div><div class="stat-value">14</div></div>
-    </div>
-  </section>
-
-  <section class="demo-section" aria-labelledby="h-cards">
-    <h2 class="section-heading" id="h-cards">Cards</h2>
-    <div class="label" data-n="1">Today</div>
-    <div class="card-grid">
-      <div class="card">
-        <h3 class="card-title">Weekly review</h3>
-        <p class="card-body">Three captures to file and one task past due. <span class="mono">Fri 16:00</span></p>
+      <div class="form-group">
+        <label class="form-label" for="color">Identity color</label>
+        <select id="color" class="form-input"></select>
       </div>
-      <a href="#" class="card card--interactive" style="text-decoration: none; color: inherit">
-        <h3 class="card-title">Open the inbox</h3>
-        <p class="card-body">An interactive card: the edge strengthens on hover. Never ticked or chamfered.</p>
-      </a>
-      <div class="card card--surface">
-        <h3 class="card-title">Surface card</h3>
-        <p class="card-body">The alt fill, for a card that sits back from the others.</p>
+      <div class="form-group">
+        <label class="form-label" for="map">Map</label>
+        <select id="map" class="form-input"></select>
       </div>
-      <div class="card" aria-busy="true" aria-label="Loading">
-        <div class="skeleton skeleton--text" style="width: 55%; margin-bottom: var(--space-3)"></div>
-        <div class="skeleton skeleton--text" style="width: 90%; margin-bottom: var(--space-2)"></div>
-        <div class="skeleton skeleton--text" style="width: 75%"></div>
+      <div class="form-group">
+        <label class="form-label" for="intensity">Intensity</label>
+        <select id="intensity" class="form-input">
+          <option value="1">1 · Chrome only</option>
+          <option value="2">2 · Display caps</option>
+          <option value="3">3 · Mono, numbered labels</option>
+          <option value="4">4 · Ticks, plates, timing</option>
+          <option value="5">5 · Kiosk signs</option>
+        </select>
       </div>
-    </div>
-  </section>
+    </form>
 
-  <section class="demo-section" aria-labelledby="h-timing">
-    <h2 class="section-heading" id="h-timing">Timing rows</h2>
-    <div class="label" data-n="2">Log</div>
-    <ol class="timing">
-      <li class="flag-green" data-at="4:edge"><span data-at="3:mono|text-driftwood">09:12</span><span data-at="4:badge badge--neutral|text-driftwood">Capture</span><span>Voice note filed to Inbox</span></li>
-      <li class="flag-blue" data-at="4:edge"><span data-at="3:mono|text-driftwood">10:40</span><span data-at="4:badge badge--neutral|text-driftwood">Sync</span><span>Calendar refreshed, 4 meetings today</span></li>
-      <li class="flag-yellow" data-at="4:edge"><span data-at="3:mono|text-driftwood">11:05</span><span data-at="4:badge badge--neutral|text-driftwood">Job</span><span>Retrying <span class="mono">SyncCalendarJob</span> in 5 min</span></li>
-      <li class="flag-red" data-at="4:edge"><span data-at="3:mono|text-driftwood">12:31</span><span data-at="4:badge badge--neutral|text-driftwood">PR</span><span>Pre-flight failed: lockfile conflict</span></li>
-      <li class="flag-purple" data-at="4:edge"><span data-at="3:mono|text-driftwood">14:02</span><span data-at="4:badge badge--neutral|text-driftwood">Record</span><span>Fastest inbox-zero this month</span></li>
-    </ol>
-  </section>
+    <nav class="nav-bar" aria-label="Main">
+      <a class="app-name" href="#"><span id="glyph"></span><span id="app-label">Cascadia</span></a>
+      <ul class="nav-links" id="nav" popover>
+        <li><a href="#" class="active" aria-current="page">Dashboard</a></li>
+        <li><a href="#">Captures</a></li>
+        <li><a href="#">Tasks</a></li>
+        <li>
+          <button type="button" id="records-trigger" aria-expanded="false" aria-controls="records-menu">
+            Records
+            <svg
+              class="icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              style="vertical-align: -2px"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+          <!-- The menu sits in its trigger's <li>; nav-link styles don't reach it. -->
+          <div class="menu" id="records-menu" role="menu" hidden>
+            <a href="#" class="menu-item" role="menuitem">People</a>
+            <a href="#" class="menu-item" role="menuitem">Meetings</a>
+            <a href="#" class="menu-item" role="menuitem">Syntheses</a>
+            <hr class="menu-divider" />
+            <button type="button" class="menu-item menu-item--destructive" role="menuitem">Clear history</button>
+          </div>
+        </li>
+      </ul>
+      <div class="readouts">
+        <span class="readout flag-green" data-at="3:live">Synced</span>
+        <span class="readout flag-yellow">1 retrying</span>
+      </div>
+      <div class="nav-actions">
+        <button type="button" class="btn btn--secondary btn--compact">Ask</button>
+      </div>
+      <button type="button" class="nav-burger btn btn--ghost btn--icon" popovertarget="nav" aria-label="Menu">
+        <svg
+          class="icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </nav>
 
-  <section class="demo-section" aria-labelledby="h-table">
-    <h2 class="section-heading" id="h-table">Table with row status</h2>
-    <div class="table-container">
-      <table>
-        <thead><tr><th scope="col">Repo</th><th scope="col">Package</th><th scope="col">Issue</th><th scope="col">Status</th></tr></thead>
-        <tbody>
-          <tr><td class="edge flag-red mono">atlas</td><td class="mono">nokogiri 1.16.2</td><td>libxml2 heap overflow</td><td><span class="badge badge--solid flag-red">Open</span></td></tr>
-          <tr><td class="edge flag-yellow mono">harbor</td><td class="mono">rack 3.0.8</td><td>Header parsing ReDoS</td><td><span class="badge badge--warning">Attention</span></td></tr>
-          <tr><td class="edge flag-blue mono">ridge</td><td class="mono">puma 6.4.0</td><td>Request smuggling</td><td><span class="badge badge--info">In PR</span></td></tr>
-          <tr><td class="edge flag-green mono">meadow</td><td class="mono">actionpack 7.2.1</td><td>Open redirect</td><td><span class="badge badge--positive">Resolved</span></td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
+    <main class="page-container">
+      <nav aria-label="Breadcrumb">
+        <ol class="breadcrumbs">
+          <li><a href="#">Home</a></li>
+          <li><a href="#">Records</a></li>
+          <li aria-current="page">Timeline</li>
+        </ol>
+      </nav>
+      <header class="page-head">
+        <span class="eyebrow">Saturday // Dec 13</span>
+        <h1 class="page-heading">Timeline</h1>
+      </header>
 
-  <section class="demo-section" aria-labelledby="h-actions">
-    <h2 class="section-heading" id="h-actions">Actions</h2>
-    <div class="stack">
-      <div class="row">
-        <button class="btn btn--primary">Run check</button>
-        <button class="btn btn--secondary">Cancel</button>
-        <button class="btn btn--ghost">Skip <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
-        <button class="btn btn--destructive" id="open-confirm">Delete…</button>
-        <button class="btn btn--primary" disabled>Disabled</button>
-        <button class="btn btn--secondary btn--icon" aria-label="Refresh"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button>
-      </div>
-      <div class="row">
-        <button class="btn btn--primary btn--compact">Small</button>
-        <button class="btn btn--primary">Medium</button>
-        <button class="btn btn--primary btn--large">Large</button>
-      </div>
-      <div class="row">
-        <button class="btn btn--secondary" id="make-toast">Create task</button>
-        <button class="btn btn--destructive" id="two-step">Discard draft</button>
-        <span class="body-small text-muted">Create task shows a toast. Discard asks twice: the second press is <code>.btn--confirm</code>, which fills.</span>
-      </div>
-      <p class="body-small">Inline links are <a href="#">ink and underlined</a>. Primary is ink: white on dark, black on light.</p>
-    </div>
-  </section>
+      <section class="demo-section" aria-labelledby="h-stats">
+        <h2 class="section-heading" id="h-stats">Stats &amp; flags</h2>
+        <div class="grid-4">
+          <div class="card stat-card flag-red" data-at="4:ticked">
+            <div class="stat-label">Open</div>
+            <div class="stat-value">03</div>
+          </div>
+          <div class="card stat-card flag-yellow">
+            <div class="stat-label">Attention</div>
+            <div class="stat-value">01</div>
+          </div>
+          <div class="card stat-card flag-blue">
+            <div class="stat-label">In PR</div>
+            <div class="stat-value">02</div>
+          </div>
+          <div class="card stat-card flag-purple">
+            <div class="stat-label">Resolved · 30d</div>
+            <div class="stat-value">14</div>
+          </div>
+        </div>
+      </section>
 
-  <section class="demo-section grid-2" aria-label="Forms and feedback">
-    <div>
-      <h2 class="section-heading">Inputs</h2>
-      <div class="form-group"><label class="form-label" for="f1">Routine name</label><input id="f1" class="form-input" placeholder="Upper body A"></div>
-      <div class="form-group"><label class="form-label" for="f2">Name (error)</label><input id="f2" class="form-input" aria-invalid="true" aria-describedby="f2h"><p class="form-help form-help--error" id="f2h">Name is required.</p></div>
-      <div class="form-row">
-        <div class="form-group"><label class="form-label" for="f3">Program</label><select id="f3" class="form-input"><option>Strength · 4 day</option></select></div>
-        <div class="form-group"><label class="form-label" for="f4">Sets</label><input id="f4" class="form-input" inputmode="numeric" value="4"></div>
-      </div>
-      <div class="form-group"><label class="form-label" for="f5">Notes</label><textarea id="f5" class="form-input" aria-describedby="f5h">Keep rest under 90 seconds.</textarea><p class="form-help" id="f5h">Shown on the session screen.</p></div>
-      <div class="form-group"><label class="form-label" for="f6">Owner (disabled)</label><input id="f6" class="form-input" value="Household" disabled></div>
-      <label class="form-check"><input type="checkbox" class="form-checkbox" checked> <span>Warm-up sets</span></label>
-      <label class="form-check"><input type="radio" name="r" class="form-radio" checked> <span>90 seconds</span></label>
-      <label class="form-check"><input type="radio" name="r" class="form-radio"> <span>2 minutes</span></label>
-      <label class="form-check"><input type="checkbox" class="switch" role="switch" checked> <span>Health sync</span></label>
-      <div class="form-group" style="margin-top: var(--space-5)"><label class="form-label" for="f7">Rest <span class="mono" id="f7v">90s</span></label><input id="f7" type="range" class="form-range" min="30" max="180" step="15" value="90"></div>
-    </div>
-    <div class="stack">
-      <h2 class="section-heading">Feedback</h2>
-      <div class="alert alert--warning alert--flash" id="stale-alert" data-at="4:alert--hatch" role="status"><div><span class="alert-title">Yellow flag</span>Calendar feed is 3h stale. Reconnect to resume.</div></div>
-      <div class="alert alert--negative" role="alert"><div><span class="alert-title">Red flag</span>Couldn't open a PR: the lockfile has a conflict.</div></div>
-      <div class="alert alert--positive"><div><span class="alert-title">Green flag</span>All four repos pass. Next check at 18:00.</div></div>
-      <div class="alert alert--info"><div><span class="alert-title">Info</span>Two suggestions from Platform sync.</div></div>
-      <div class="alert"><div><span class="alert-title">Note</span>A neutral alert: context, no state.</div></div>
-      <div class="row"><button type="button" class="btn btn--secondary btn--compact" id="reflag">Flag again</button><span class="body-small text-muted">The yellow flag flashes once when it appears.</span></div>
-      <div class="row">
-        <span class="badge badge--pb">PB</span>
-        <span class="badge badge--solid flag-yellow">Stale</span>
-        <span class="badge badge--negative">Failing</span>
-        <span class="badge badge--neutral">Ruby 3.4</span>
-        <span class="badge badge--accent">Pinned</span>
-        <span class="plate flag-blue">In PR</span>
-      </div>
-      <div class="progress" role="progressbar" aria-valuenow="72" aria-valuemin="0" aria-valuemax="100" aria-label="Sync"><div class="progress-fill" style="width: 72%"></div></div>
-      <div class="progress flag-yellow" role="progressbar" aria-valuenow="91" aria-valuemin="0" aria-valuemax="100" aria-label="Storage"><div class="progress-fill" style="width: 91%"></div></div>
-      <div class="meter-row"><span class="label">Disk</span><div class="meter" style="--value: .42" role="meter" aria-valuenow="42" aria-valuemin="0" aria-valuemax="100" aria-label="Disk"></div><span class="mono">42%</span></div>
-      <div class="meter-row"><span class="label">Battery</span><div class="meter flag-yellow" style="--value: .2" role="meter" aria-valuenow="20" aria-valuemin="0" aria-valuemax="100" aria-label="Battery"></div><span class="mono">20%</span></div>
-      <div class="meter-row"><span class="label">Queue</span><div class="meter meter--compact flag-red" style="--value: .8" role="meter" aria-valuenow="4" aria-valuemin="0" aria-valuemax="5" aria-label="Queue"></div><span class="mono">4/5</span></div>
-      <div class="row"><div class="segmented" role="group" aria-label="Range"><button type="button" aria-pressed="true">30 days</button><button type="button" aria-pressed="false">90 days</button><button type="button" aria-pressed="false">All time</button></div><button class="btn btn--secondary">Refresh</button></div>
-      <div class="tabs" role="tablist"><button class="tab" role="tab" aria-selected="true">Day</button><button class="tab" role="tab" aria-selected="false">Week</button><button class="tab" role="tab" aria-selected="false">Month</button></div>
-    </div>
-  </section>
+      <section class="demo-section" aria-labelledby="h-cards">
+        <h2 class="section-heading" id="h-cards">Cards</h2>
+        <div class="label" data-n="1">Today</div>
+        <div class="card-grid">
+          <div class="card">
+            <h3 class="card-title">Weekly review</h3>
+            <p class="card-body">Three captures to file and one task past due. <span class="mono">Fri 16:00</span></p>
+          </div>
+          <a href="#" class="card card--interactive" style="text-decoration: none; color: inherit">
+            <h3 class="card-title">Open the inbox</h3>
+            <p class="card-body">An interactive card: the edge strengthens on hover. Never ticked or chamfered.</p>
+          </a>
+          <div class="card card--surface">
+            <h3 class="card-title">Surface card</h3>
+            <p class="card-body">The alt fill, for a card that sits back from the others.</p>
+          </div>
+          <div class="card" aria-busy="true" aria-label="Loading">
+            <div class="skeleton skeleton--text" style="width: 55%; margin-bottom: var(--space-3)"></div>
+            <div class="skeleton skeleton--text" style="width: 90%; margin-bottom: var(--space-2)"></div>
+            <div class="skeleton skeleton--text" style="width: 75%"></div>
+          </div>
+        </div>
+      </section>
 
-  <section class="demo-section grid-2" aria-label="Signs and charts">
-    <div class="stack">
-      <h2 class="section-heading">Callouts &amp; signs</h2>
-      <div class="callout"><div class="label">Next up</div><div class="row"><span class="countdown" id="countdown">T−1:12</span><span>Design review</span></div></div>
-      <div class="callout flag-purple"><span class="badge badge--pb">PB</span> Bench press 62.5 kg</div>
-      <div class="callout flag-yellow" data-at="5:pit-board|callout flag-yellow"><span class="label">Box this lap</span><span class="stat-value">15:30</span><span class="mono">PICKUP · SCHOOL</span></div>
-    </div>
-    <div class="stack">
-      <h2 class="section-heading">Chart palette</h2>
-      <svg viewBox="0 0 400 160" role="img" aria-label="Sample bars: ink, muted, then the five PNW category colors" style="width: 100%; height: auto">
-        <line x1="0" y1="150" x2="400" y2="150" style="stroke: var(--chart-grid)"/>
-        <rect x="10"  y="30"  width="36" height="120" style="fill: var(--chart-ink)"/>
-        <rect x="60"  y="60"  width="36" height="90"  style="fill: var(--chart-muted)"/>
-        <rect x="140" y="50"  width="36" height="100" style="fill: var(--chart-1)"/>
-        <rect x="190" y="80"  width="36" height="70"  style="fill: var(--chart-2)"/>
-        <rect x="240" y="40"  width="36" height="110" style="fill: var(--chart-3)"/>
-        <rect x="290" y="95"  width="36" height="55"  style="fill: var(--chart-4)"/>
-        <rect x="340" y="65"  width="36" height="85"  style="fill: var(--chart-5)"/>
+      <section class="demo-section" aria-labelledby="h-timing">
+        <h2 class="section-heading" id="h-timing">Timing rows</h2>
+        <div class="label" data-n="2">Log</div>
+        <ol class="timing">
+          <li class="flag-green" data-at="4:edge">
+            <span data-at="3:mono|text-driftwood">09:12</span
+            ><span data-at="4:badge badge--neutral|text-driftwood">Capture</span><span>Voice note filed to Inbox</span>
+          </li>
+          <li class="flag-blue" data-at="4:edge">
+            <span data-at="3:mono|text-driftwood">10:40</span
+            ><span data-at="4:badge badge--neutral|text-driftwood">Sync</span
+            ><span>Calendar refreshed, 4 meetings today</span>
+          </li>
+          <li class="flag-yellow" data-at="4:edge">
+            <span data-at="3:mono|text-driftwood">11:05</span
+            ><span data-at="4:badge badge--neutral|text-driftwood">Job</span
+            ><span>Retrying <span class="mono">SyncCalendarJob</span> in 5 min</span>
+          </li>
+          <li class="flag-red" data-at="4:edge">
+            <span data-at="3:mono|text-driftwood">12:31</span
+            ><span data-at="4:badge badge--neutral|text-driftwood">PR</span
+            ><span>Pre-flight failed: lockfile conflict</span>
+          </li>
+          <li class="flag-purple" data-at="4:edge">
+            <span data-at="3:mono|text-driftwood">14:02</span
+            ><span data-at="4:badge badge--neutral|text-driftwood">Record</span
+            ><span>Fastest inbox-zero this month</span>
+          </li>
+        </ol>
+      </section>
+
+      <section class="demo-section" aria-labelledby="h-table">
+        <h2 class="section-heading" id="h-table">Table with row status</h2>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Repo</th>
+                <th scope="col">Package</th>
+                <th scope="col">Issue</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="edge flag-red mono">atlas</td>
+                <td class="mono">nokogiri 1.16.2</td>
+                <td>libxml2 heap overflow</td>
+                <td><span class="badge badge--solid flag-red">Open</span></td>
+              </tr>
+              <tr>
+                <td class="edge flag-yellow mono">harbor</td>
+                <td class="mono">rack 3.0.8</td>
+                <td>Header parsing ReDoS</td>
+                <td><span class="badge badge--warning">Attention</span></td>
+              </tr>
+              <tr>
+                <td class="edge flag-blue mono">ridge</td>
+                <td class="mono">puma 6.4.0</td>
+                <td>Request smuggling</td>
+                <td><span class="badge badge--info">In PR</span></td>
+              </tr>
+              <tr>
+                <td class="edge flag-green mono">meadow</td>
+                <td class="mono">actionpack 7.2.1</td>
+                <td>Open redirect</td>
+                <td><span class="badge badge--positive">Resolved</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="demo-section" aria-labelledby="h-actions">
+        <h2 class="section-heading" id="h-actions">Actions</h2>
+        <div class="stack">
+          <div class="row">
+            <button class="btn btn--primary">Run check</button>
+            <button class="btn btn--secondary">Cancel</button>
+            <button class="btn btn--ghost">
+              Skip
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
+            </button>
+            <button class="btn btn--destructive" id="open-confirm">Delete…</button>
+            <button class="btn btn--primary" disabled>Disabled</button>
+            <button class="btn btn--secondary btn--icon" aria-label="Refresh">
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+                <path d="M21 3v5h-5" />
+              </svg>
+            </button>
+          </div>
+          <div class="row">
+            <button class="btn btn--primary btn--compact">Small</button>
+            <button class="btn btn--primary">Medium</button>
+            <button class="btn btn--primary btn--large">Large</button>
+          </div>
+          <div class="row">
+            <button class="btn btn--secondary" id="make-toast">Create task</button>
+            <button class="btn btn--destructive" id="two-step">Discard draft</button>
+            <span class="body-small text-muted"
+              >Create task shows a toast. Discard asks twice: the second press is <code>.btn--confirm</code>, which
+              fills.</span
+            >
+          </div>
+          <p class="body-small">
+            Inline links are <a href="#">ink and underlined</a>. Primary is ink: white on dark, black on light.
+          </p>
+        </div>
+      </section>
+
+      <section class="demo-section grid-2" aria-label="Forms and feedback">
+        <div>
+          <h2 class="section-heading">Inputs</h2>
+          <div class="form-group">
+            <label class="form-label" for="f1">Routine name</label
+            ><input id="f1" class="form-input" placeholder="Upper body A" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="f2">Name (error)</label
+            ><input id="f2" class="form-input" aria-invalid="true" aria-describedby="f2h" />
+            <p class="form-help form-help--error" id="f2h">Name is required.</p>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="f3">Program</label
+              ><select id="f3" class="form-input">
+                <option>Strength · 4 day</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f4">Sets</label
+              ><input id="f4" class="form-input" inputmode="numeric" value="4" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="f5">Notes</label
+            ><textarea id="f5" class="form-input" aria-describedby="f5h">Keep rest under 90 seconds.</textarea>
+            <p class="form-help" id="f5h">Shown on the session screen.</p>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="f6">Owner (disabled)</label
+            ><input id="f6" class="form-input" value="Household" disabled />
+          </div>
+          <label class="form-check"
+            ><input type="checkbox" class="form-checkbox" checked /> <span>Warm-up sets</span></label
+          >
+          <label class="form-check"
+            ><input type="radio" name="r" class="form-radio" checked /> <span>90 seconds</span></label
+          >
+          <label class="form-check"><input type="radio" name="r" class="form-radio" /> <span>2 minutes</span></label>
+          <label class="form-check"
+            ><input type="checkbox" class="switch" role="switch" checked /> <span>Health sync</span></label
+          >
+          <div class="form-group" style="margin-top: var(--space-5)">
+            <label class="form-label" for="f7">Rest <span class="mono" id="f7v">90s</span></label
+            ><input id="f7" type="range" class="form-range" min="30" max="180" step="15" value="90" />
+          </div>
+        </div>
+        <div class="stack">
+          <h2 class="section-heading">Feedback</h2>
+          <div class="alert alert--warning alert--flash" id="stale-alert" data-at="4:alert--hatch" role="status">
+            <div><span class="alert-title">Yellow flag</span>Calendar feed is 3h stale. Reconnect to resume.</div>
+          </div>
+          <div class="alert alert--negative" role="alert">
+            <div><span class="alert-title">Red flag</span>Couldn't open a PR: the lockfile has a conflict.</div>
+          </div>
+          <div class="alert alert--positive">
+            <div><span class="alert-title">Green flag</span>All four repos pass. Next check at 18:00.</div>
+          </div>
+          <div class="alert alert--info">
+            <div><span class="alert-title">Info</span>Two suggestions from Platform sync.</div>
+          </div>
+          <div class="alert">
+            <div><span class="alert-title">Note</span>A neutral alert: context, no state.</div>
+          </div>
+          <div class="row">
+            <button type="button" class="btn btn--secondary btn--compact" id="reflag">Flag again</button
+            ><span class="body-small text-muted">The yellow flag flashes once when it appears.</span>
+          </div>
+          <div class="row">
+            <span class="badge badge--pb">PB</span>
+            <span class="badge badge--solid flag-yellow">Stale</span>
+            <span class="badge badge--negative">Failing</span>
+            <span class="badge badge--neutral">Ruby 3.4</span>
+            <span class="badge badge--accent">Pinned</span>
+            <span class="plate flag-blue">In PR</span>
+          </div>
+          <div
+            class="progress"
+            role="progressbar"
+            aria-valuenow="72"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-label="Sync"
+          >
+            <div class="progress-fill" style="width: 72%"></div>
+          </div>
+          <div
+            class="progress flag-yellow"
+            role="progressbar"
+            aria-valuenow="91"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-label="Storage"
+          >
+            <div class="progress-fill" style="width: 91%"></div>
+          </div>
+          <div class="meter-row">
+            <span class="label">Disk</span>
+            <div
+              class="meter"
+              style="--value: 0.42"
+              role="meter"
+              aria-valuenow="42"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-label="Disk"
+            ></div>
+            <span class="mono">42%</span>
+          </div>
+          <div class="meter-row">
+            <span class="label">Battery</span>
+            <div
+              class="meter flag-yellow"
+              style="--value: 0.2"
+              role="meter"
+              aria-valuenow="20"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-label="Battery"
+            ></div>
+            <span class="mono">20%</span>
+          </div>
+          <div class="meter-row">
+            <span class="label">Queue</span>
+            <div
+              class="meter meter--compact flag-red"
+              style="--value: 0.8"
+              role="meter"
+              aria-valuenow="4"
+              aria-valuemin="0"
+              aria-valuemax="5"
+              aria-label="Queue"
+            ></div>
+            <span class="mono">4/5</span>
+          </div>
+          <div class="row">
+            <div class="segmented" role="group" aria-label="Range">
+              <button type="button" aria-pressed="true">30 days</button
+              ><button type="button" aria-pressed="false">90 days</button
+              ><button type="button" aria-pressed="false">All time</button>
+            </div>
+            <button class="btn btn--secondary">Refresh</button>
+          </div>
+          <div class="tabs" role="tablist">
+            <button class="tab" role="tab" aria-selected="true">Day</button
+            ><button class="tab" role="tab" aria-selected="false">Week</button
+            ><button class="tab" role="tab" aria-selected="false">Month</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="demo-section grid-2" aria-label="Signs and charts">
+        <div class="stack">
+          <h2 class="section-heading">Callouts &amp; signs</h2>
+          <div class="callout">
+            <div class="label">Next up</div>
+            <div class="row"><span class="countdown" id="countdown">T−1:12</span><span>Design review</span></div>
+          </div>
+          <div class="callout flag-purple"><span class="badge badge--pb">PB</span> Bench press 62.5 kg</div>
+          <div class="callout flag-yellow" data-at="5:pit-board|callout flag-yellow">
+            <span class="label">Box this lap</span><span class="stat-value">15:30</span
+            ><span class="mono">PICKUP · SCHOOL</span>
+          </div>
+        </div>
+        <div class="stack">
+          <h2 class="section-heading">Chart palette</h2>
+          <svg
+            viewBox="0 0 400 160"
+            role="img"
+            aria-label="Sample bars: ink, muted, then the five PNW category colors"
+            style="width: 100%; height: auto"
+          >
+            <line x1="0" y1="150" x2="400" y2="150" style="stroke: var(--chart-grid)" />
+            <rect x="10" y="30" width="36" height="120" style="fill: var(--chart-ink)" />
+            <rect x="60" y="60" width="36" height="90" style="fill: var(--chart-muted)" />
+            <rect x="140" y="50" width="36" height="100" style="fill: var(--chart-1)" />
+            <rect x="190" y="80" width="36" height="70" style="fill: var(--chart-2)" />
+            <rect x="240" y="40" width="36" height="110" style="fill: var(--chart-3)" />
+            <rect x="290" y="95" width="36" height="55" style="fill: var(--chart-4)" />
+            <rect x="340" y="65" width="36" height="85" style="fill: var(--chart-5)" />
+          </svg>
+          <p class="body-small">
+            One series is ink; a comparison adds muted. Categories: slate, madrone, trout, huckleberry, moss. Flags only
+            mark thresholds.
+          </p>
+        </div>
+      </section>
+
+      <section class="demo-section grid-2" aria-label="Details, popovers and timers">
+        <div>
+          <h2 class="section-heading">Collapsible</h2>
+          <details class="collapsible" name="settings" open>
+            <summary>Sync schedule</summary>
+            <div class="collapsible-body">Calendars every 15 minutes; mail on push. Paused overnight.</div>
+          </details>
+          <details class="collapsible" name="settings">
+            <summary>Storage</summary>
+            <div class="collapsible-body">Attachments over 25 MB stay in Drive and are linked.</div>
+          </details>
+          <details class="collapsible" name="settings">
+            <summary>Danger zone</summary>
+            <div class="collapsible-body">Clear history, disconnect accounts.</div>
+          </details>
+        </div>
+        <div class="stack">
+          <h2 class="section-heading">Popover &amp; countdown</h2>
+          <div class="row">
+            <button type="button" class="btn btn--secondary" popovertarget="filter-pop">Filter</button>
+            <span class="body-small text-muted">Opens under the button; outside click or Escape closes it.</span>
+          </div>
+          <div class="popover" id="filter-pop" popover>
+            <div class="label" style="margin-bottom: var(--space-3)">Show</div>
+            <label class="form-check"><input type="checkbox" class="form-checkbox" checked /> <span>Open</span></label>
+            <label class="form-check"><input type="checkbox" class="form-checkbox" checked /> <span>In PR</span></label>
+            <label class="form-check"><input type="checkbox" class="form-checkbox" /> <span>Resolved</span></label>
+          </div>
+          <div class="row" style="gap: var(--space-8); margin-top: var(--space-4)">
+            <span class="countdown"
+              >02<span class="countdown-unit">D</span>14<span class="countdown-unit">H</span>06<span
+                class="countdown-unit"
+                >M</span
+              ></span
+            >
+            <span class="countdown flag-red live" id="countdown-close">0:45</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="demo-section" aria-labelledby="h-type">
+        <h2 class="section-heading" id="h-type">Type</h2>
+        <div class="display-hero">Cascadia</div>
+        <p class="body-text" style="max-width: 60ch; margin-top: var(--space-4)">
+          Body text is Inter in sentence case. Headings, big numbers and plates are Saira Condensed caps; ids, times and
+          readouts are JetBrains Mono.
+        </p>
+        <hr class="divider" style="margin: var(--space-6) 0" />
+        <div class="grid-2">
+          <div>
+            <div class="label">.mono: data the app shows</div>
+            <p class="body-small">
+              Job <span class="mono">SyncCalendarJob</span> on <span class="mono">harbor</span>, version
+              <span class="mono">3.0.8</span>, at <span class="mono">11:05:42</span>, attempt
+              <span class="mono">2/5</span>.
+            </p>
+          </div>
+          <div>
+            <div class="label">code: what a person types</div>
+            <p class="body-small">
+              Set <code>CALENDAR_URL</code> in <code>.env</code>, then run <code>bin/sync --force</code>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="demo-section" aria-labelledby="h-empty">
+        <h2 class="section-heading" id="h-empty">Empty state</h2>
+        <div class="card empty-state">
+          <div class="empty-state-title">No captures yet</div>
+          <p class="empty-state-description">Voice notes and forwarded messages land here.</p>
+          <button class="btn btn--primary">Add a capture</button>
+        </div>
+      </section>
+
+      <div class="toast-stack" id="toasts" aria-live="polite"></div>
+    </main>
+
+    <button type="button" class="fab" id="fab" aria-label="Create task">
+      <svg
+        class="icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="square"
+        aria-hidden="true"
+      >
+        <path d="M5 12h14" />
+        <path d="M12 5v14" />
       </svg>
-      <p class="body-small">One series is ink; a comparison adds muted. Categories: slate, madrone, trout, huckleberry, moss. Flags only mark thresholds.</p>
-    </div>
-  </section>
+    </button>
 
-  <section class="demo-section grid-2" aria-label="Details, popovers and timers">
-    <div>
-      <h2 class="section-heading">Collapsible</h2>
-      <details class="collapsible" name="settings" open><summary>Sync schedule</summary><div class="collapsible-body">Calendars every 15 minutes; mail on push. Paused overnight.</div></details>
-      <details class="collapsible" name="settings"><summary>Storage</summary><div class="collapsible-body">Attachments over 25 MB stay in Drive and are linked.</div></details>
-      <details class="collapsible" name="settings"><summary>Danger zone</summary><div class="collapsible-body">Clear history, disconnect accounts.</div></details>
-    </div>
-    <div class="stack">
-      <h2 class="section-heading">Popover &amp; countdown</h2>
-      <div class="row">
-        <button type="button" class="btn btn--secondary" popovertarget="filter-pop">Filter</button>
-        <span class="body-small text-muted">Opens under the button; outside click or Escape closes it.</span>
-      </div>
-      <div class="popover" id="filter-pop" popover>
-        <div class="label" style="margin-bottom: var(--space-3)">Show</div>
-        <label class="form-check"><input type="checkbox" class="form-checkbox" checked> <span>Open</span></label>
-        <label class="form-check"><input type="checkbox" class="form-checkbox" checked> <span>In PR</span></label>
-        <label class="form-check"><input type="checkbox" class="form-checkbox"> <span>Resolved</span></label>
-      </div>
-      <div class="row" style="gap: var(--space-8); margin-top: var(--space-4)">
-        <span class="countdown">02<span class="countdown-unit">D</span>14<span class="countdown-unit">H</span>06<span class="countdown-unit">M</span></span>
-        <span class="countdown flag-red live" id="countdown-close">0:45</span>
+    <div class="modal-backdrop" id="confirm">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+        <h2 class="modal-title" id="confirm-title">Delete routine?</h2>
+        <p class="modal-body">"Upper body A" and its 14 logged sessions go away. This can't be undone.</p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn--secondary" data-cancel>Cancel</button>
+          <button type="button" class="btn btn--destructive" data-confirm>Delete</button>
+        </div>
       </div>
     </div>
-  </section>
 
-  <section class="demo-section" aria-labelledby="h-type">
-    <h2 class="section-heading" id="h-type">Type</h2>
-    <div class="display-hero">Cascadia</div>
-    <p class="body-text" style="max-width: 60ch; margin-top: var(--space-4)">Body text is Inter in sentence case. Headings, big numbers and plates are Saira Condensed caps; ids, times and readouts are JetBrains Mono.</p>
-    <hr class="divider" style="margin: var(--space-6) 0">
-    <div class="grid-2">
-      <div>
-        <div class="label">.mono: data the app shows</div>
-        <p class="body-small">Job <span class="mono">SyncCalendarJob</span> on <span class="mono">harbor</span>, version <span class="mono">3.0.8</span>, at <span class="mono">11:05:42</span>, attempt <span class="mono">2/5</span>.</p>
-      </div>
-      <div>
-        <div class="label">code: what a person types</div>
-        <p class="body-small">Set <code>CALENDAR_URL</code> in <code>.env</code>, then run <code>bin/sync --force</code>.</p>
-      </div>
-    </div>
-  </section>
+    <nav class="tab-bar" aria-label="Main (mobile)">
+      <a href="#" class="tab-bar-item active" aria-current="page">Today</a>
+      <a href="#" class="tab-bar-item">History</a>
+      <a href="#" class="tab-bar-item">Trends</a>
+    </nav>
 
-  <section class="demo-section" aria-labelledby="h-empty">
-    <h2 class="section-heading" id="h-empty">Empty state</h2>
-    <div class="card empty-state"><div class="empty-state-title">No captures yet</div><p class="empty-state-description">Voice notes and forwarded messages land here.</p><button class="btn btn--primary">Add a capture</button></div>
-  </section>
+    <script>
+      // Demo only: an identity color and a map, as an app sets them in its own stylesheet.
+      // Each color: mark (on the chrome), block (active tab), tint [dawn, dusk], map line [dawn, dusk].
+      const COLORS = {
+        gold: {
+          name: "Oregon Gold",
+          mark: "#e4a520",
+          block: "#e4a520",
+          tint: ["#f9f7f0", "#100f0b"],
+          map: ["#8a6100", "#e4a520"],
+        },
+        trout: {
+          name: "Trout",
+          mark: "#6fd6c8",
+          block: "#3bb3a3",
+          tint: ["#f1f7f6", "#0a1010"],
+          map: ["#1d7a6e", "#6fd6c8"],
+        },
+        huckleberry: {
+          name: "Huckleberry",
+          mark: "#cf9fcd",
+          block: "#b07aae",
+          tint: ["#f8f4f8", "#100c10"],
+          map: ["#7a4a79", "#cf9fcd"],
+        },
+        madrone: {
+          name: "Madrone",
+          mark: "#e0a774",
+          block: "#c98a4e",
+          tint: ["#f9f5f1", "#110d0b"],
+          map: ["#8a4f1c", "#e0a774"],
+        },
+        blue: {
+          name: "Portland Blue",
+          mark: "#8fb1f3",
+          block: "#4b80e6",
+          tint: ["#f2f5f9", "#0b0e13"],
+          map: ["#1f5fae", "#8fb1f3"],
+        },
+        fir: {
+          name: "Fir",
+          mark: "#6fd394",
+          block: "#2f8a63",
+          tint: ["#f3f7f4", "#0b100d"],
+          map: ["#0b6b45", "#6fd394"],
+        },
+      }
+      const MAPS = { peak: "Peak", river: "River", weather: "Weather", chart: "Chart", fields: "Fields", "": "None" }
+      const GLYPH = '<path d="M2.5 19 12 5l9.5 14z"/><path d="M8 19l4-5.5 4 5.5"/>'
 
-  <div class="toast-stack" id="toasts" aria-live="polite"></div>
-</main>
+      const $ = (sel, el = document) => el.querySelector(sel)
+      const $$ = (sel, el = document) => [...el.querySelectorAll(sel)]
+      const root = document.documentElement,
+        s = root.style
+      const colorSel = $("#color"),
+        mapSel = $("#map"),
+        levelSel = $("#intensity")
+      for (const [k, c] of Object.entries(COLORS)) colorSel.add(new Option(c.name, k))
+      for (const [k, name] of Object.entries(MAPS)) mapSel.add(new Option(name, k))
+      $("#glyph").innerHTML =
+        `<svg class="app-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="square" aria-hidden="true">${GLYPH}</svg>`
 
-<button type="button" class="fab" id="fab" aria-label="Create task"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button>
+      function setColor(k) {
+        const c = COLORS[k]
+        s.setProperty("--app-mark", c.mark)
+        s.setProperty("--app-block", c.block)
+        s.setProperty("--app-tint", `light-dark(${c.tint[0]}, ${c.tint[1]})`)
+        s.setProperty("--app-map-color", `light-dark(${c.map[0]}, ${c.map[1]})`)
+      }
+      function setMap(k) {
+        // Absolute URL: a relative url() inside a custom property resolves unpredictably.
+        if (k) s.setProperty("--app-map-image", `url("${new URL(`maps/demo-${k}.svg`, location.href)}")`)
+        else s.removeProperty("--app-map-image")
+      }
+      const setAttr = (name, v) => (v ? root.setAttribute(name, v) : root.removeAttribute(name))
 
-<div class="modal-backdrop" id="confirm">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
-    <h2 class="modal-title" id="confirm-title">Delete routine?</h2>
-    <p class="modal-body">"Upper body A" and its 14 logged sessions go away. This can't be undone.</p>
-    <div class="modal-actions">
-      <button type="button" class="btn btn--secondary" data-cancel>Cancel</button>
-      <button type="button" class="btn btn--destructive" data-confirm>Delete</button>
-    </div>
-  </div>
-</div>
+      // Intensity: level 1 is an attribute on <html>; levels 2-5 are which classes an app uses.
+      // Nothing is hidden at any level: the same content, turned up or down.
+      // data-at="N:up|down": classes "up" from level N, "down" below it. data-n numbers a label.
+      function setLevel(n) {
+        setAttr("data-intensity", n === 1 ? "1" : "")
+        for (const el of $$("[data-at]")) {
+          const [at, classes] = el.dataset.at.split(":"),
+            [up, down = ""] = classes.split("|")
+          const on = n >= +at ? up : down,
+            off = n >= +at ? down : up
+          el.classList.remove(...off.split(" ").filter(Boolean))
+          el.classList.add(...on.split(" ").filter(Boolean))
+        }
+        for (const el of $$("[data-n]")) {
+          el.dataset.text ??= el.textContent
+          el.textContent = n >= 3 ? `0${el.dataset.n} // ${el.dataset.text}` : el.dataset.text
+        }
+      }
 
-<nav class="tab-bar" aria-label="Main (mobile)">
-  <a href="#" class="tab-bar-item active" aria-current="page">Today</a>
-  <a href="#" class="tab-bar-item">History</a>
-  <a href="#" class="tab-bar-item">Trends</a>
-</nav>
+      colorSel.onchange = () => setColor(colorSel.value)
+      mapSel.onchange = () => setMap(mapSel.value)
+      levelSel.onchange = () => setLevel(+levelSel.value)
+      $("#theme").onchange = (e) => setAttr("data-theme", e.target.value)
 
-<script>
-  // Demo only: an identity color and a map, as an app sets them in its own stylesheet.
-  // Each color: mark (on the chrome), block (active tab), tint [dawn, dusk], map line [dawn, dusk].
-  const COLORS = {
-    gold:        { name: "Oregon Gold",   mark: "#e4a520", block: "#e4a520", tint: ["#f9f7f0", "#100f0b"], map: ["#8a6100", "#e4a520"] },
-    trout:       { name: "Trout",         mark: "#6fd6c8", block: "#3bb3a3", tint: ["#f1f7f6", "#0a1010"], map: ["#1d7a6e", "#6fd6c8"] },
-    huckleberry: { name: "Huckleberry",   mark: "#cf9fcd", block: "#b07aae", tint: ["#f8f4f8", "#100c10"], map: ["#7a4a79", "#cf9fcd"] },
-    madrone:     { name: "Madrone",       mark: "#e0a774", block: "#c98a4e", tint: ["#f9f5f1", "#110d0b"], map: ["#8a4f1c", "#e0a774"] },
-    blue:        { name: "Portland Blue", mark: "#8fb1f3", block: "#4b80e6", tint: ["#f2f5f9", "#0b0e13"], map: ["#1f5fae", "#8fb1f3"] },
-    fir:         { name: "Fir",           mark: "#6fd394", block: "#2f8a63", tint: ["#f3f7f4", "#0b100d"], map: ["#0b6b45", "#6fd394"] },
-  };
-  const MAPS = { peak: "Peak", river: "River", weather: "Weather", chart: "Chart", fields: "Fields", "": "None" };
-  const GLYPH = '<path d="M2.5 19 12 5l9.5 14z"/><path d="M8 19l4-5.5 4 5.5"/>';
+      // ?color=trout&map=river&theme=dark&intensity=2 for direct links
+      const q = new URLSearchParams(location.search)
+      colorSel.value = COLORS[q.get("color")] ? q.get("color") : "gold"
+      mapSel.value = q.get("map") in MAPS ? q.get("map") : "peak"
+      levelSel.value = ["1", "2", "3", "4", "5"].includes(q.get("intensity")) ? q.get("intensity") : "4"
+      setColor(colorSel.value)
+      setMap(mapSel.value)
+      setLevel(+levelSel.value)
+      if (q.has("theme")) {
+        $("#theme").value = q.get("theme")
+        setAttr("data-theme", q.get("theme"))
+      }
 
-  const $ = (sel, el = document) => el.querySelector(sel);
-  const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
-  const root = document.documentElement, s = root.style;
-  const colorSel = $("#color"), mapSel = $("#map"), levelSel = $("#intensity");
-  for (const [k, c] of Object.entries(COLORS)) colorSel.add(new Option(c.name, k));
-  for (const [k, name] of Object.entries(MAPS)) mapSel.add(new Option(name, k));
-  $("#glyph").innerHTML =
-    `<svg class="app-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="square" aria-hidden="true">${GLYPH}</svg>`;
+      // Leave: add .is-leaving, remove on the element's own animationend (cascadia.css, Motion).
+      // A timer backs it up: a throttled background tab may never deliver animationend.
+      function leave(el, done) {
+        if (el.classList.contains("is-leaving")) return
+        el.classList.add("is-leaving")
+        let finished = false
+        const finish = () => {
+          if (finished) return
+          finished = true
+          el.removeEventListener("animationend", end)
+          el.classList.remove("is-leaving")
+          done()
+        }
+        const end = (e) => {
+          if (e.target === el) finish()
+        }
+        el.addEventListener("animationend", end)
+        setTimeout(finish, 400)
+      }
 
-  function setColor(k) {
-    const c = COLORS[k];
-    s.setProperty("--app-mark", c.mark);
-    s.setProperty("--app-block", c.block);
-    s.setProperty("--app-tint", `light-dark(${c.tint[0]}, ${c.tint[1]})`);
-    s.setProperty("--app-map-color", `light-dark(${c.map[0]}, ${c.map[1]})`);
-  }
-  function setMap(k) {
-    // Absolute URL: a relative url() inside a custom property resolves unpredictably.
-    if (k) s.setProperty("--app-map-image", `url("${new URL(`maps/demo-${k}.svg`, location.href)}")`);
-    else s.removeProperty("--app-map-image");
-  }
-  const setAttr = (name, v) => v ? root.setAttribute(name, v) : root.removeAttribute(name);
+      // Toasts: dismiss after 4s, or now with the action.
+      function toast(message, action = "Undo") {
+        const t = document.createElement("div")
+        t.className = "toast"
+        t.innerHTML = `<span></span><button type="button" class="toast-action">${action}</button>`
+        t.firstChild.textContent = message
+        $("#toasts").append(t)
+        const timer = setTimeout(() => leave(t, () => t.remove()), 4000)
+        t.lastChild.onclick = () => {
+          clearTimeout(timer)
+          leave(t, () => t.remove())
+        }
+      }
+      $("#make-toast").onclick = () => toast("Task created")
+      $("#fab").onclick = () => toast("Task created")
 
-  // Intensity: level 1 is an attribute on <html>; levels 2-5 are which classes an app uses.
-  // Nothing is hidden at any level: the same content, turned up or down.
-  // data-at="N:up|down": classes "up" from level N, "down" below it. data-n numbers a label.
-  function setLevel(n) {
-    setAttr("data-intensity", n === 1 ? "1" : "");
-    for (const el of $$("[data-at]")) {
-      const [at, classes] = el.dataset.at.split(":"), [up, down = ""] = classes.split("|");
-      const on = n >= +at ? up : down, off = n >= +at ? down : up;
-      el.classList.remove(...off.split(" ").filter(Boolean));
-      el.classList.add(...on.split(" ").filter(Boolean));
-    }
-    for (const el of $$("[data-n]")) {
-      el.dataset.text ??= el.textContent;
-      el.textContent = n >= 3 ? `0${el.dataset.n} // ${el.dataset.text}` : el.dataset.text;
-    }
-  }
+      // Two-step destructive: the second press confirms; it resets after 3s.
+      const twoStep = $("#two-step")
+      let armed
+      twoStep.onclick = () => {
+        if (!armed) {
+          twoStep.classList.add("btn--confirm")
+          twoStep.textContent = "Confirm discard"
+          armed = setTimeout(reset, 3000)
+        } else {
+          reset()
+          toast("Draft discarded")
+        }
+      }
+      function reset() {
+        clearTimeout(armed)
+        armed = null
+        twoStep.classList.remove("btn--confirm")
+        twoStep.textContent = "Discard draft"
+      }
 
-  colorSel.onchange = () => setColor(colorSel.value);
-  mapSel.onchange = () => setMap(mapSel.value);
-  levelSel.onchange = () => setLevel(+levelSel.value);
-  $("#theme").onchange = (e) => setAttr("data-theme", e.target.value);
+      // Confirm dialog: Escape, Cancel or the backdrop closes it; focus returns to the trigger.
+      const backdrop = $("#confirm")
+      let opener
+      function openConfirm(e) {
+        opener = e.currentTarget // not activeElement: Safari doesn't focus clicked buttons
+        backdrop.classList.add("is-visible")
+        $("[data-cancel]", backdrop).focus()
+      }
+      function closeConfirm(after) {
+        leave(backdrop, () => {
+          backdrop.classList.remove("is-visible")
+          opener?.focus()
+          after?.()
+        })
+      }
+      $("#open-confirm").onclick = openConfirm
+      $("[data-cancel]", backdrop).onclick = () => closeConfirm()
+      $("[data-confirm]", backdrop).onclick = () => closeConfirm(() => toast("Routine deleted"))
+      backdrop.addEventListener("click", (e) => {
+        if (e.target === backdrop) closeConfirm()
+      })
 
-  // ?color=trout&map=river&theme=dark&intensity=2 for direct links
-  const q = new URLSearchParams(location.search);
-  colorSel.value = COLORS[q.get("color")] ? q.get("color") : "gold";
-  mapSel.value = q.get("map") in MAPS ? q.get("map") : "peak";
-  levelSel.value = ["1", "2", "3", "4", "5"].includes(q.get("intensity")) ? q.get("intensity") : "4";
-  setColor(colorSel.value); setMap(mapSel.value); setLevel(+levelSel.value);
-  if (q.has("theme")) { $("#theme").value = q.get("theme"); setAttr("data-theme", q.get("theme")); }
+      // Nav dropdown: a .menu under its trigger.
+      const trigger = $("#records-trigger"),
+        menu = $("#records-menu")
+      function setMenu(open) {
+        trigger.setAttribute("aria-expanded", open)
+        menu.hidden = !open
+        if (open && !matchMedia("(max-width: 640px)").matches) {
+          const nav = trigger.closest(".nav-bar").getBoundingClientRect()
+          menu.style.left = `${trigger.getBoundingClientRect().left - nav.left}px`
+        }
+        if (open) $(".menu-item", menu).focus()
+      }
+      trigger.onclick = () => setMenu(menu.hidden)
+      document.addEventListener("click", (e) => {
+        if (!menu.hidden && !menu.contains(e.target) && !trigger.contains(e.target)) setMenu(false)
+      })
 
-  // Leave: add .is-leaving, remove on the element's own animationend (cascadia.css, Motion).
-  // A timer backs it up: a throttled background tab may never deliver animationend.
-  function leave(el, done) {
-    if (el.classList.contains("is-leaving")) return;
-    el.classList.add("is-leaving");
-    let finished = false;
-    const finish = () => {
-      if (finished) return;
-      finished = true;
-      el.removeEventListener("animationend", end);
-      el.classList.remove("is-leaving");
-      done();
-    };
-    const end = (e) => { if (e.target === el) finish(); };
-    el.addEventListener("animationend", end);
-    setTimeout(finish, 400);
-  }
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return
+        if (!menu.hidden) {
+          setMenu(false)
+          trigger.focus()
+        } else if (backdrop.classList.contains("is-visible")) closeConfirm()
+      })
 
-  // Toasts: dismiss after 4s, or now with the action.
-  function toast(message, action = "Undo") {
-    const t = document.createElement("div");
-    t.className = "toast";
-    t.innerHTML = `<span></span><button type="button" class="toast-action">${action}</button>`;
-    t.firstChild.textContent = message;
-    $("#toasts").append(t);
-    const timer = setTimeout(() => leave(t, () => t.remove()), 4000);
-    t.lastChild.onclick = () => { clearTimeout(timer); leave(t, () => t.remove()); };
-  }
-  $("#make-toast").onclick = () => toast("Task created");
-  $("#fab").onclick = () => toast("Task created");
+      // Segmented controls and tabs: one selected per group.
+      for (const group of $$(".segmented"))
+        group.onclick = (e) => {
+          const b = e.target.closest("button")
+          if (!b) return
+          for (const x of $$("button", group)) x.setAttribute("aria-pressed", x === b)
+        }
+      for (const list of $$(".tabs"))
+        list.onclick = (e) => {
+          const b = e.target.closest(".tab")
+          if (!b) return
+          for (const x of $$(".tab", list)) x.setAttribute("aria-selected", x === b)
+        }
 
-  // Two-step destructive: the second press confirms; it resets after 3s.
-  const twoStep = $("#two-step");
-  let armed;
-  twoStep.onclick = () => {
-    if (!armed) {
-      twoStep.classList.add("btn--confirm"); twoStep.textContent = "Confirm discard";
-      armed = setTimeout(reset, 3000);
-    } else { reset(); toast("Draft discarded"); }
-  };
-  function reset() { clearTimeout(armed); armed = null; twoStep.classList.remove("btn--confirm"); twoStep.textContent = "Discard draft"; }
+      // Countdowns: the app runs the clock; .countdown only styles it.
+      const clock = (n) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`
+      let left = 72,
+        close = 45
+      setInterval(() => {
+        left = left > 0 ? left - 1 : 72
+        close = close > 0 ? close - 1 : 45
+        $("#countdown").textContent = `T−${clock(left)}`
+        $("#countdown-close").textContent = clock(close)
+      }, 1000)
 
-  // Confirm dialog: Escape, Cancel or the backdrop closes it; focus returns to the trigger.
-  const backdrop = $("#confirm");
-  let opener;
-  function openConfirm(e) { opener = e.currentTarget; // not activeElement: Safari doesn't focus clicked buttons
-    backdrop.classList.add("is-visible"); $("[data-cancel]", backdrop).focus(); }
-  function closeConfirm(after) {
-    leave(backdrop, () => { backdrop.classList.remove("is-visible"); opener?.focus(); after?.(); });
-  }
-  $("#open-confirm").onclick = openConfirm;
-  $("[data-cancel]", backdrop).onclick = () => closeConfirm();
-  $("[data-confirm]", backdrop).onclick = () => closeConfirm(() => toast("Routine deleted"));
-  backdrop.addEventListener("click", (e) => { if (e.target === backdrop) closeConfirm(); });
+      // Slider: one line sets --fill so the track fills up to the thumb.
+      const rest = $("#f7")
+      const setRest = () => {
+        rest.style.setProperty("--fill", `${((rest.value - rest.min) / (rest.max - rest.min)) * 100}%`)
+        $("#f7v").textContent = `${rest.value}s`
+      }
+      rest.oninput = setRest
+      setRest()
 
-  // Nav dropdown: a .menu under its trigger.
-  const trigger = $("#records-trigger"), menu = $("#records-menu");
-  function setMenu(open) {
-    trigger.setAttribute("aria-expanded", open);
-    menu.hidden = !open;
-    if (open && !matchMedia("(max-width: 640px)").matches) {
-      const nav = trigger.closest(".nav-bar").getBoundingClientRect();
-      menu.style.left = `${trigger.getBoundingClientRect().left - nav.left}px`;
-    }
-    if (open) $(".menu-item", menu).focus();
-  }
-  trigger.onclick = () => setMenu(menu.hidden);
-  document.addEventListener("click", (e) => { if (!menu.hidden && !menu.contains(e.target) && !trigger.contains(e.target)) setMenu(false); });
-
-  document.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape") return;
-    if (!menu.hidden) { setMenu(false); trigger.focus(); }
-    else if (backdrop.classList.contains("is-visible")) closeConfirm();
-  });
-
-  // Segmented controls and tabs: one selected per group.
-  for (const group of $$(".segmented")) group.onclick = (e) => {
-    const b = e.target.closest("button"); if (!b) return;
-    for (const x of $$("button", group)) x.setAttribute("aria-pressed", x === b);
-  };
-  for (const list of $$(".tabs")) list.onclick = (e) => {
-    const b = e.target.closest(".tab"); if (!b) return;
-    for (const x of $$(".tab", list)) x.setAttribute("aria-selected", x === b);
-  };
-
-  // Countdowns: the app runs the clock; .countdown only styles it.
-  const clock = (n) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`;
-  let left = 72, close = 45;
-  setInterval(() => {
-    left = left > 0 ? left - 1 : 72;
-    close = close > 0 ? close - 1 : 45;
-    $("#countdown").textContent = `T−${clock(left)}`;
-    $("#countdown-close").textContent = clock(close);
-  }, 1000);
-
-  // Slider: one line sets --fill so the track fills up to the thumb.
-  const rest = $("#f7");
-  const setRest = () => { rest.style.setProperty("--fill", `${(rest.value - rest.min) / (rest.max - rest.min) * 100}%`); $("#f7v").textContent = `${rest.value}s`; };
-  rest.oninput = setRest; setRest();
-
-  // Alert flash: add the class again to replay it.
-  $("#reflag").onclick = () => { const a = $("#stale-alert"); a.classList.remove("alert--flash"); void a.offsetWidth; a.classList.add("alert--flash"); };
-</script>
-</body>
+      // Alert flash: add the class again to replay it.
+      $("#reflag").onclick = () => {
+        const a = $("#stale-alert")
+        a.classList.remove("alert--flash")
+        void a.offsetWidth
+        a.classList.add("alert--flash")
+      }
+    </script>
+  </body>
 </html>

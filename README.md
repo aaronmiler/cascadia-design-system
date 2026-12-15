@@ -19,8 +19,9 @@ One stylesheet. Three self-hosted fonts (Inter, Saira Condensed, JetBrains Mono)
 2. Load it before the app's own styles, and set the mode on `<html>`:
    ```html
    <html data-theme="auto">
-   <link rel="stylesheet" href="/assets/cascadia.css">
-   <link rel="stylesheet" href="/assets/app.css">
+     <link rel="stylesheet" href="/assets/cascadia.css" />
+     <link rel="stylesheet" href="/assets/app.css" />
+   </html>
    ```
 3. In the app stylesheet, set its identity color, tint and (optionally) map: see DESIGN.md, Theming an app.
 4. Build with the classes in DESIGN.md (`.nav-bar`, `.page-head`, `.btn--primary`, `.card`, `.badge`, `.flag-*`, …).

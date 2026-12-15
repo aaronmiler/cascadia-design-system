@@ -66,26 +66,26 @@
   color-scheme: light;
 
   /* PNW palette (constants). Components never read these directly. */
-  --cascadia-green: #00573F;
-  --cascadia-blue: #002B5C;
-  --cascadia-snow: #F8FAFB;
-  --oregon-gold: #E4A520;
-  --portland-yellow: #FFB81C;
-  --portland-green: #046A38;
-  --portland-blue: #418FDE;
-  --madrone: #B87333;
-  --trout: #2A9D8F;
-  --huckleberry: #8B5A8A;
-  --pnw-ink: #1A2332;
-  --timber: #4A5568;
-  --driftwood: #A0AEC0;
-  --fog: #E2E8F0;
-  --overcast: #F1F5F9;
+  --cascadia-green: #00573f;
+  --cascadia-blue: #002b5c;
+  --cascadia-snow: #f8fafb;
+  --oregon-gold: #e4a520;
+  --portland-yellow: #ffb81c;
+  --portland-green: #046a38;
+  --portland-blue: #418fde;
+  --madrone: #b87333;
+  --trout: #2a9d8f;
+  --huckleberry: #8b5a8a;
+  --pnw-ink: #1a2332;
+  --timber: #4a5568;
+  --driftwood: #a0aec0;
+  --fog: #e2e8f0;
+  --overcast: #f1f5f9;
 
   /* Per-app theme (override in the app stylesheet; see DESIGN.md, Theming an app) */
-  --app-mark: #f2f4f7;                         /* wordmark + glyph on the chrome */
-  --app-block: #a1a8b2;                        /* active nav fill (black text on it) */
-  --app-tint: light-dark(#f5f6f8, #0d0f12);    /* page background, both modes */
+  --app-mark: #f2f4f7; /* wordmark + glyph on the chrome */
+  --app-block: #a1a8b2; /* active nav fill (black text on it) */
+  --app-tint: light-dark(#f5f6f8, #0d0f12); /* page background, both modes */
   /* Map: url("/assets/maps/map-<app>.svg"), absolute path. One file for both
      modes: maps are black drawings, tinted with --app-map-color. Unset means
      no map; never set "none" (a none mask layer lets the tint show as a block).
@@ -110,8 +110,8 @@
   --color-text-muted: light-dark(#5b616b, #a1a8b2);
   --color-border: light-dark(#e3e6ea, #2a2e34);
   --color-border-strong: light-dark(#cdd2d8, #3a3f47);
-  --color-border-input: light-dark(#80878f, #6b727c);  /* form field edges: 3:1 */
-  --color-chrome: #08090b;                     /* header, tab bar, toasts: dark in both modes */
+  --color-border-input: light-dark(#80878f, #6b727c); /* form field edges: 3:1 */
+  --color-chrome: #08090b; /* header, tab bar, toasts: dark in both modes */
 
   /* Action: ink, inverted per mode. The only fill a control gets. */
   --color-action: light-dark(#15181c, #f2f4f7);
@@ -134,7 +134,7 @@
   --flag-red-line: light-dark(#b3261e, #d13a2e);
   --flag-red-soft: light-dark(#fbe5e3, #2a1715);
   --flag-yellow: light-dark(#7a5a00, #f2dc4a);
-  --flag-yellow-fill: #f2dc4a;                 /* lemon; ink text on top */
+  --flag-yellow-fill: #f2dc4a; /* lemon; ink text on top */
   --flag-yellow-line: light-dark(#9e8400, #f2dc4a); /* thin marks; lemon is 1.4:1 on white */
   --flag-yellow-soft: light-dark(#fdf6c7, #2b2710);
   --flag-green: light-dark(#17703a, #6fd394);
@@ -145,7 +145,7 @@
   --flag-blue-fill: light-dark(#1f4fae, #3a6fd8);
   --flag-blue-line: light-dark(#1f4fae, #3a6fd8);
   --flag-blue-soft: light-dark(#e2ebfb, #151d2c);
-  --flag-purple: light-dark(#6a3fb0, #c6a8f0);   /* personal best */
+  --flag-purple: light-dark(#6a3fb0, #c6a8f0); /* personal best */
   --flag-purple-fill: light-dark(#6a3fb0, #7a4bc2);
   --flag-purple-line: light-dark(#6a3fb0, #8656cc);
   --flag-purple-soft: light-dark(#efe7fb, #1f1830);
@@ -171,11 +171,11 @@
   --chart-ink: var(--color-text);
   --chart-muted: light-dark(#80878f, #6b727c);
   --chart-grid: var(--color-border);
-  --chart-1: light-dark(#4a6178, #9fb3c8);     /* slate */
-  --chart-2: light-dark(#a65a2a, #d9956a);     /* madrone */
-  --chart-3: light-dark(#1d7a6e, #5fc4b6);     /* trout */
-  --chart-4: light-dark(#8b4f86, #cf9fcd);     /* huckleberry */
-  --chart-5: light-dark(#5f6d24, #b5c46e);     /* moss */
+  --chart-1: light-dark(#4a6178, #9fb3c8); /* slate */
+  --chart-2: light-dark(#a65a2a, #d9956a); /* madrone */
+  --chart-3: light-dark(#1d7a6e, #5fc4b6); /* trout */
+  --chart-4: light-dark(#8b4f86, #cf9fcd); /* huckleberry */
+  --chart-5: light-dark(#5f6d24, #b5c46e); /* moss */
 
   /* Legacy aliases. Older apps and app code still reference these;
      they resolve to the current tokens. Don't set them in an app:
@@ -248,7 +248,9 @@
 /* ========================================
    RESET & BASE
    ======================================== */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -273,7 +275,9 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -281,7 +285,9 @@ body {
 }
 
 /* hidden always wins over classes that set display */
-[hidden] { display: none !important; }
+[hidden] {
+  display: none !important;
+}
 
 /* Links: ink, underlined. Standalone links use .btn--ghost. */
 a:not([class]):not(nav a, .breadcrumbs a) {
@@ -289,7 +295,9 @@ a:not([class]):not(nav a, .breadcrumbs a) {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-a:not([class]):not(nav a, .breadcrumbs a):hover { color: var(--color-highlight); }
+a:not([class]):not(nav a, .breadcrumbs a):hover {
+  color: var(--color-highlight);
+}
 
 /* ========================================
    TYPOGRAPHY
@@ -307,15 +315,26 @@ a:not([class]):not(nav a, .breadcrumbs a):hover { color: var(--color-highlight);
   line-height: 1;
   color: var(--color-text);
 }
-.display-hero { font-size: 3.5rem; }
-.page-heading { font-size: 2.75rem; }
-.section-heading { font-size: 1.5rem; letter-spacing: 0.05em; }
-.modal-title { font-size: 1.5rem; letter-spacing: 0.04em; margin-bottom: var(--space-4); }
+.display-hero {
+  font-size: 3.5rem;
+}
+.page-heading {
+  font-size: 2.75rem;
+}
+.section-heading {
+  font-size: 1.5rem;
+  letter-spacing: 0.05em;
+}
+.modal-title {
+  font-size: 1.5rem;
+  letter-spacing: 0.04em;
+  margin-bottom: var(--space-4);
+}
 
 .card-title {
   font-size: 1.125rem;
   font-weight: 600;
-  line-height: 1.40;
+  line-height: 1.4;
 }
 
 .body-text {
@@ -327,7 +346,7 @@ a:not([class]):not(nav a, .breadcrumbs a):hover { color: var(--color-highlight);
 .body-small {
   font-size: 0.875rem;
   font-weight: 400;
-  line-height: 1.50;
+  line-height: 1.5;
 }
 
 /* Section label: small caps, tracked. Numbered at intensity 3+: "01 // Tasks" */
@@ -339,7 +358,9 @@ a:not([class]):not(nav a, .breadcrumbs a):hover { color: var(--color-highlight);
   text-transform: uppercase;
   color: var(--color-text-muted);
 }
-.caption { line-height: 1.50; }
+.caption {
+  line-height: 1.5;
+}
 
 /* Eyebrow above a page heading: the highlight color */
 .eyebrow {
@@ -362,7 +383,10 @@ code {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
-.mono { font-size: 0.75rem; color: var(--color-text-muted); }
+.mono {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
 
 code {
   font-size: 0.8125em;
@@ -382,11 +406,15 @@ code {
 }
 
 @media (max-width: 1024px) {
-  .page-container { padding: var(--space-6); }
+  .page-container {
+    padding: var(--space-6);
+  }
 }
 
 @media (max-width: 640px) {
-  .page-container { padding: var(--space-4); }
+  .page-container {
+    padding: var(--space-4);
+  }
 }
 
 .section {
@@ -404,7 +432,7 @@ code {
 .subsection-title {
   font-size: 1.125rem;
   font-weight: 600;
-  line-height: 1.40;
+  line-height: 1.4;
   color: var(--color-text);
   margin-bottom: var(--space-4);
 }
@@ -473,11 +501,15 @@ code {
   color: var(--color-text-muted);
   padding: 5px 10px;
   text-decoration: none;
-  transition: border-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+  transition:
+    border-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
 }
 
 .nav-bar .nav-links > li > :is(a, button):hover,
-.nav-bar .nav-links > li > button[aria-expanded="true"] { color: var(--color-text); }
+.nav-bar .nav-links > li > button[aria-expanded="true"] {
+  color: var(--color-text);
+}
 
 .nav-bar .nav-links > li > a.active,
 .nav-bar .nav-links > li > a[aria-current="page"],
@@ -503,7 +535,9 @@ code {
   margin-left: auto;
 }
 /* After readouts, which already take the free space */
-.readouts + .nav-actions { margin-left: var(--space-4); }
+.readouts + .nav-actions {
+  margin-left: var(--space-4);
+}
 
 .readouts {
   margin-left: auto;
@@ -532,10 +566,17 @@ code {
 }
 
 @media (max-width: 640px) {
-  .nav-bar { padding: 0 var(--space-4); gap: var(--space-3); }
-  .nav-bar .readout:not(:first-child) { display: none; }
+  .nav-bar {
+    padding: 0 var(--space-4);
+    gap: var(--space-3);
+  }
+  .nav-bar .readout:not(:first-child) {
+    display: none;
+  }
   .nav-bar .readouts + .nav-actions,
-  .nav-bar > :is(.readouts, .nav-actions) ~ .nav-burger { margin-left: 0; }
+  .nav-bar > :is(.readouts, .nav-actions) ~ .nav-burger {
+    margin-left: 0;
+  }
 }
 
 /* Phone drawer. Give .nav-links popover and an id, and add a burger:
@@ -546,9 +587,16 @@ code {
    browser handles outside click, Escape and focus; no JS. A single-page
    app closes it on navigation: call hidePopover() on the list from a
    link click. */
-.nav-bar .nav-burger { display: none; flex-shrink: 0; }
-.nav-bar > .nav-burger { margin-left: auto; }
-.nav-bar > :is(.readouts, .nav-actions) ~ .nav-burger { margin-left: var(--space-2); }
+.nav-bar .nav-burger {
+  display: none;
+  flex-shrink: 0;
+}
+.nav-bar > .nav-burger {
+  margin-left: auto;
+}
+.nav-bar > :is(.readouts, .nav-actions) ~ .nav-burger {
+  margin-left: var(--space-2);
+}
 
 @media (min-width: 641px) {
   /* Undo the browser's popover box: here the list is the header's own */
@@ -564,12 +612,18 @@ code {
     color: inherit;
     overflow: visible;
   }
-  .nav-bar .nav-links[popover]::backdrop { display: none; }
+  .nav-bar .nav-links[popover]::backdrop {
+    display: none;
+  }
 }
 
 @media (max-width: 640px) {
-  .nav-bar .nav-burger { display: inline-flex; }
-  .nav-bar .nav-links[popover]:not(:popover-open) { display: none; }
+  .nav-bar .nav-burger {
+    display: inline-flex;
+  }
+  .nav-bar .nav-links[popover]:not(:popover-open) {
+    display: none;
+  }
   .nav-bar .nav-links[popover]:popover-open {
     position: fixed;
     inset: 0 0 0 auto;
@@ -598,7 +652,11 @@ code {
     animation: fade-in var(--duration-base) var(--ease);
   }
 }
-@keyframes drawer-in { from { transform: translateX(100%); } }
+@keyframes drawer-in {
+  from {
+    transform: translateX(100%);
+  }
+}
 
 /* ========================================
    TAB BAR (mobile bottom navigation)
@@ -660,8 +718,12 @@ code {
 }
 
 @media (max-width: 640px) {
-  .tab-bar { display: flex; }
-  .has-tab-bar { padding-bottom: calc(56px + env(safe-area-inset-bottom)); }
+  .tab-bar {
+    display: flex;
+  }
+  .has-tab-bar {
+    padding-bottom: calc(56px + env(safe-area-inset-bottom));
+  }
 }
 
 /* ========================================
@@ -685,16 +747,14 @@ code {
      be same-origin (or CORS-enabled). */
   background-color: var(--app-map-color);
   -webkit-mask-image:
-    var(--app-map),
-    linear-gradient(to right, transparent, #000 35%, #000 88%, transparent),
+    var(--app-map), linear-gradient(to right, transparent, #000 35%, #000 88%, transparent),
     linear-gradient(transparent, #000 14%, #000 86%, transparent);
   -webkit-mask-composite: source-in;
   -webkit-mask-size: cover;
   -webkit-mask-position: center;
   -webkit-mask-repeat: no-repeat;
   mask-image:
-    var(--app-map),
-    linear-gradient(to right, transparent, #000 35%, #000 88%, transparent),
+    var(--app-map), linear-gradient(to right, transparent, #000 35%, #000 88%, transparent),
     linear-gradient(transparent, #000 14%, #000 86%, transparent);
   mask-composite: intersect;
   mask-size: cover;
@@ -750,8 +810,15 @@ code {
 }
 
 /* Sizes (before the variants, so .btn--ghost keeps its own padding) */
-.btn--compact { height: 32px; padding: 0 12px; }
-.btn--large { height: 52px; padding: 0 24px; font-size: 0.875rem; }
+.btn--compact {
+  height: 32px;
+  padding: 0 12px;
+}
+.btn--large {
+  height: 52px;
+  padding: 0 24px;
+  font-size: 0.875rem;
+}
 
 /* Primary */
 .btn--primary {
@@ -814,7 +881,10 @@ code {
 }
 
 /* Icon button: square, always aria-label */
-.btn--icon { width: 40px; padding: 0; }
+.btn--icon {
+  width: 40px;
+  padding: 0;
+}
 
 /* ========================================
    FLOATING ACTION BUTTON
@@ -883,7 +953,7 @@ code {
   font-family: var(--font-display);
   font-size: 1.5rem;
   font-weight: 700;
-  line-height: 1.40;
+  line-height: 1.4;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   margin-bottom: var(--space-2);
@@ -926,7 +996,7 @@ code {
 .card .card-body {
   color: var(--color-text-secondary);
   font-size: 0.875rem;
-  line-height: 1.50;
+  line-height: 1.5;
 }
 
 .card-grid {
@@ -936,15 +1006,21 @@ code {
 }
 
 @media (max-width: 1024px) {
-  .card-grid { grid-template-columns: repeat(2, 1fr); }
+  .card-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 @media (max-width: 640px) {
-  .card-grid { grid-template-columns: 1fr; }
+  .card-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Corner tick (intensity 4+): a highlight bracket on the top-left corner */
-.ticked { position: relative; }
+.ticked {
+  position: relative;
+}
 .ticked::before {
   content: "";
   position: absolute;
@@ -1002,13 +1078,15 @@ code {
   font-family: var(--font-family);
   font-size: 1rem;
   font-weight: 400;
-  line-height: 1.50;
+  line-height: 1.5;
   color: var(--color-text);
   background-color: var(--color-surface);
   border: 1px solid var(--color-border-input);
   border-radius: var(--radius-md);
   padding: 10px 12px;
-  transition: border-color var(--duration-fast) var(--ease), box-shadow var(--duration-fast) var(--ease);
+  transition:
+    border-color var(--duration-fast) var(--ease),
+    box-shadow var(--duration-fast) var(--ease);
 }
 
 /* Single-line fields match .btn (40px) so a field and its button line up */
@@ -1022,7 +1100,9 @@ code {
   color: var(--color-text-muted);
 }
 
-.form-input:hover:not(:disabled) { border-color: var(--color-text-muted); }
+.form-input:hover:not(:disabled) {
+  border-color: var(--color-text-muted);
+}
 
 /* The ink edge and highlight bar are the focus indicator; no outer ring on text fields */
 .form-input:focus,
@@ -1036,7 +1116,9 @@ code {
   border-color: var(--color-destructive);
   box-shadow: inset 3px 0 0 var(--color-destructive);
 }
-.form-input[aria-invalid="true"]:focus { border-color: var(--color-text); }
+.form-input[aria-invalid="true"]:focus {
+  border-color: var(--color-text);
+}
 
 .form-input:disabled {
   background-color: var(--color-surface-alt);
@@ -1044,8 +1126,14 @@ code {
   cursor: not-allowed;
 }
 
-.form-help { font-size: 0.75rem; color: var(--color-text-muted); margin-top: var(--space-1); }
-.form-help--error { color: var(--color-destructive-fg); }
+.form-help {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  margin-top: var(--space-1);
+}
+.form-help--error {
+  color: var(--color-destructive-fg);
+}
 
 textarea.form-input {
   resize: vertical;
@@ -1139,7 +1227,7 @@ select.form-input {
 }
 
 .switch::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 3px;
   left: 3px;
@@ -1187,10 +1275,18 @@ select.form-input {
 }
 .form-range::-webkit-slider-runnable-track {
   height: 4px;
-  background: linear-gradient(var(--color-text), var(--color-text)) 0 / var(--fill, 0%) 100% no-repeat, var(--color-border);
+  background:
+    linear-gradient(var(--color-text), var(--color-text)) 0 / var(--fill, 0%) 100% no-repeat,
+    var(--color-border);
 }
-.form-range::-moz-range-track { height: 4px; background: var(--color-border); }
-.form-range::-moz-range-progress { height: 4px; background: var(--color-text); }
+.form-range::-moz-range-track {
+  height: 4px;
+  background: var(--color-border);
+}
+.form-range::-moz-range-progress {
+  height: 4px;
+  background: var(--color-text);
+}
 .form-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: 16px;
@@ -1208,10 +1304,23 @@ select.form-input {
   border: 2px solid var(--color-bg);
   box-shadow: 0 0 0 1px var(--color-text);
 }
-.form-range:focus-visible { outline: none; }
-.form-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 1px var(--color-text), 0 0 0 4px var(--color-focus); }
-.form-range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 1px var(--color-text), 0 0 0 4px var(--color-focus); }
-.form-range:disabled { opacity: 0.5; cursor: not-allowed; }
+.form-range:focus-visible {
+  outline: none;
+}
+.form-range:focus-visible::-webkit-slider-thumb {
+  box-shadow:
+    0 0 0 1px var(--color-text),
+    0 0 0 4px var(--color-focus);
+}
+.form-range:focus-visible::-moz-range-thumb {
+  box-shadow:
+    0 0 0 1px var(--color-text),
+    0 0 0 4px var(--color-focus);
+}
+.form-range:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 
 /* ========================================
    TABLES
@@ -1274,7 +1383,9 @@ tbody tr:last-child td {
   font-variant-numeric: tabular-nums;
 }
 
-.pit-board .stat-value { font-size: 3.5rem; }
+.pit-board .stat-value {
+  font-size: 3.5rem;
+}
 
 .stat-label {
   font-size: 0.6875rem;
@@ -1308,7 +1419,9 @@ tbody tr:last-child td {
   color: var(--color-text-muted);
   margin-right: 6px;
 }
-.countdown.live { animation: live-pulse 1.6s var(--ease) infinite; }
+.countdown.live {
+  animation: live-pulse 1.6s var(--ease) infinite;
+}
 
 /* ========================================
    FLAGS
@@ -1319,14 +1432,40 @@ tbody tr:last-child td {
      .readout    status dot
      .callout    left edge
    ======================================== */
-.flag-red    { --flag: var(--flag-red-fill);    --flag-line: var(--flag-red-line);    --flag-text: var(--flag-red); }
-.flag-yellow { --flag: var(--flag-yellow-fill); --flag-line: var(--flag-yellow-line); --flag-text: var(--flag-yellow); }
-.flag-green  { --flag: var(--flag-green-fill);  --flag-line: var(--flag-green-line);  --flag-text: var(--flag-green); }
-.flag-blue   { --flag: var(--flag-blue-fill);   --flag-line: var(--flag-blue-line);   --flag-text: var(--flag-blue); }
-.flag-purple { --flag: var(--flag-purple-fill); --flag-line: var(--flag-purple-line); --flag-text: var(--flag-purple); }
-.flag-gray   { --flag: var(--flag-gray-fill);   --flag-line: var(--flag-gray-line);   --flag-text: var(--flag-gray); }
+.flag-red {
+  --flag: var(--flag-red-fill);
+  --flag-line: var(--flag-red-line);
+  --flag-text: var(--flag-red);
+}
+.flag-yellow {
+  --flag: var(--flag-yellow-fill);
+  --flag-line: var(--flag-yellow-line);
+  --flag-text: var(--flag-yellow);
+}
+.flag-green {
+  --flag: var(--flag-green-fill);
+  --flag-line: var(--flag-green-line);
+  --flag-text: var(--flag-green);
+}
+.flag-blue {
+  --flag: var(--flag-blue-fill);
+  --flag-line: var(--flag-blue-line);
+  --flag-text: var(--flag-blue);
+}
+.flag-purple {
+  --flag: var(--flag-purple-fill);
+  --flag-line: var(--flag-purple-line);
+  --flag-text: var(--flag-purple);
+}
+.flag-gray {
+  --flag: var(--flag-gray-fill);
+  --flag-line: var(--flag-gray-line);
+  --flag-text: var(--flag-gray);
+}
 
-.edge { box-shadow: inset 3px 0 0 var(--flag-line, var(--color-border-strong)); }
+.edge {
+  box-shadow: inset 3px 0 0 var(--flag-line, var(--color-border-strong));
+}
 
 /* ========================================
    BADGES (plates)
@@ -1348,20 +1487,36 @@ tbody tr:last-child td {
   text-transform: uppercase;
   color: var(--flag-text, var(--color-text-secondary));
 }
-.badge--neutral  { color: var(--flag-gray); }
-.badge--positive { color: var(--flag-green); }
-.badge--warning  { color: var(--flag-yellow); }
-.badge--negative { color: var(--flag-red); }
-.badge--info     { color: var(--flag-blue); }
-.badge--pb       { color: var(--flag-purple); }
-.badge--accent   { color: var(--color-text); }
+.badge--neutral {
+  color: var(--flag-gray);
+}
+.badge--positive {
+  color: var(--flag-green);
+}
+.badge--warning {
+  color: var(--flag-yellow);
+}
+.badge--negative {
+  color: var(--flag-red);
+}
+.badge--info {
+  color: var(--flag-blue);
+}
+.badge--pb {
+  color: var(--flag-purple);
+}
+.badge--accent {
+  color: var(--color-text);
+}
 
 .badge--solid {
   background-color: var(--flag, var(--color-action));
   border-color: var(--flag, var(--color-action));
   color: #fff;
 }
-.badge--solid.flag-yellow { color: #15181c; }
+.badge--solid.flag-yellow {
+  color: #15181c;
+}
 
 /* ========================================
    ALERTS
@@ -1376,7 +1531,7 @@ tbody tr:last-child td {
   background-color: var(--color-surface-alt);
   color: var(--color-text-secondary);
   font-size: 0.875rem;
-  line-height: 1.50;
+  line-height: 1.5;
 }
 
 .alert .alert-title {
@@ -1388,17 +1543,44 @@ tbody tr:last-child td {
   text-transform: uppercase;
 }
 
-.alert--info     { background-color: var(--tint-info-bg);     border-left-color: var(--flag-blue-fill);   color: var(--color-text); }
-.alert--positive { background-color: var(--tint-positive-bg); border-left-color: var(--flag-green-fill);  color: var(--color-text); }
-.alert--warning  { background-color: var(--tint-warning-bg);  border-left-color: var(--flag-yellow-line); color: var(--color-text); }
-.alert--negative { background-color: var(--tint-negative-bg); border-left-color: var(--flag-red-fill);    color: var(--color-text); }
-.alert--info .alert-title     { color: var(--flag-blue); }
-.alert--positive .alert-title { color: var(--flag-green); }
-.alert--warning .alert-title  { color: var(--flag-yellow); }
-.alert--negative .alert-title { color: var(--flag-red); }
+.alert--info {
+  background-color: var(--tint-info-bg);
+  border-left-color: var(--flag-blue-fill);
+  color: var(--color-text);
+}
+.alert--positive {
+  background-color: var(--tint-positive-bg);
+  border-left-color: var(--flag-green-fill);
+  color: var(--color-text);
+}
+.alert--warning {
+  background-color: var(--tint-warning-bg);
+  border-left-color: var(--flag-yellow-line);
+  color: var(--color-text);
+}
+.alert--negative {
+  background-color: var(--tint-negative-bg);
+  border-left-color: var(--flag-red-fill);
+  color: var(--color-text);
+}
+.alert--info .alert-title {
+  color: var(--flag-blue);
+}
+.alert--positive .alert-title {
+  color: var(--flag-green);
+}
+.alert--warning .alert-title {
+  color: var(--flag-yellow);
+}
+.alert--negative .alert-title {
+  color: var(--flag-red);
+}
 
 /* Hazard hatch: a warning stripe. Intensity 4+ only. */
-.alert--hatch { border-left-width: 0; padding-left: 0; }
+.alert--hatch {
+  border-left-width: 0;
+  padding-left: 0;
+}
 .alert--hatch::before {
   content: "";
   flex: 0 0 36px;
@@ -1410,7 +1592,9 @@ tbody tr:last-child td {
 /* Flash: one double pulse of the alert's flag when it first appears.
    Only for something that just changed; never decoration. Replays
    whenever the class is added again. */
-.alert--flash { position: relative; }
+.alert--flash {
+  position: relative;
+}
 .alert--flash::after {
   content: "";
   position: absolute;
@@ -1420,11 +1604,28 @@ tbody tr:last-child td {
   opacity: 0;
   animation: alert-flash 900ms var(--ease) 1;
 }
-.alert--info     { --alert-flash: var(--flag-blue-line); }
-.alert--positive { --alert-flash: var(--flag-green-line); }
-.alert--warning  { --alert-flash: var(--flag-yellow-line); }
-.alert--negative { --alert-flash: var(--flag-red-fill); }
-@keyframes alert-flash { 15%, 55% { opacity: 0.28; } 35%, 100% { opacity: 0; } }
+.alert--info {
+  --alert-flash: var(--flag-blue-line);
+}
+.alert--positive {
+  --alert-flash: var(--flag-green-line);
+}
+.alert--warning {
+  --alert-flash: var(--flag-yellow-line);
+}
+.alert--negative {
+  --alert-flash: var(--flag-red-fill);
+}
+@keyframes alert-flash {
+  15%,
+  55% {
+    opacity: 0.28;
+  }
+  35%,
+  100% {
+    opacity: 0;
+  }
+}
 
 /* ========================================
    TOASTS
@@ -1507,7 +1708,9 @@ tbody tr:last-child td {
   cursor: pointer;
   white-space: nowrap;
   text-decoration: none;
-  transition: color var(--duration-fast) var(--ease), border-color var(--duration-fast) var(--ease);
+  transition:
+    color var(--duration-fast) var(--ease),
+    border-color var(--duration-fast) var(--ease);
 }
 
 .tab:hover {
@@ -1551,10 +1754,16 @@ tbody tr:last-child td {
   border: 0;
   text-decoration: none;
   cursor: pointer;
-  transition: color var(--duration-fast) var(--ease), background-color var(--duration-fast) var(--ease);
+  transition:
+    color var(--duration-fast) var(--ease),
+    background-color var(--duration-fast) var(--ease);
 }
-.segmented > :is(button, a) + :is(button, a) { border-left: 1px solid var(--color-border-strong); }
-.segmented > :is(button, a):hover { color: var(--color-text); }
+.segmented > :is(button, a) + :is(button, a) {
+  border-left: 1px solid var(--color-border-strong);
+}
+.segmented > :is(button, a):hover {
+  color: var(--color-text);
+}
 .segmented > :is([aria-pressed="true"], [aria-current], .active) {
   color: var(--color-text);
   background-color: var(--color-surface-alt);
@@ -1665,7 +1874,9 @@ tbody tr:last-child td {
   --collapsible-motion: 260ms cubic-bezier(0.4, 0, 0.2, 1);
   border-top: 1px solid var(--color-border);
 }
-.collapsible:not(:has(+ .collapsible)) { border-bottom: 1px solid var(--color-border); }
+.collapsible:not(:has(+ .collapsible)) {
+  border-bottom: 1px solid var(--color-border);
+}
 .collapsible > summary {
   display: flex;
   align-items: center;
@@ -1680,7 +1891,9 @@ tbody tr:last-child td {
   color: var(--color-text);
   transition: color var(--duration-fast) var(--ease);
 }
-.collapsible > summary::-webkit-details-marker { display: none; }
+.collapsible > summary::-webkit-details-marker {
+  display: none;
+}
 .collapsible > summary::after {
   content: "";
   width: 7px;
@@ -1692,9 +1905,16 @@ tbody tr:last-child td {
   transform: translateY(-2px) rotate(45deg);
   transition: transform var(--collapsible-motion);
 }
-.collapsible[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
-.collapsible > summary:hover { color: var(--color-highlight); }
-.collapsible > summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.collapsible[open] > summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+.collapsible > summary:hover {
+  color: var(--color-highlight);
+}
+.collapsible > summary:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
 .collapsible-body {
   min-height: 0;
   overflow: hidden;
@@ -1705,8 +1925,14 @@ tbody tr:last-child td {
   transition: opacity var(--collapsible-motion);
 }
 /* Bottom space as content, so it's clipped with the rest (padding can't shrink below itself) */
-.collapsible-body::after { content: ""; display: block; height: var(--space-4); }
-.collapsible[open] .collapsible-body { opacity: 1; }
+.collapsible-body::after {
+  content: "";
+  display: block;
+  height: var(--space-4);
+}
+.collapsible[open] .collapsible-body {
+  opacity: 1;
+}
 /* Open and shut: a grid row grows from 0fr to 1fr (the content's own
    height), so nothing animates to height: auto. content-visibility keeps
    the body drawn until it has shrunk. Browsers without ::details-content
@@ -1714,10 +1940,18 @@ tbody tr:last-child td {
 .collapsible::details-content {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows var(--collapsible-motion), content-visibility var(--collapsible-motion) allow-discrete;
+  transition:
+    grid-template-rows var(--collapsible-motion),
+    content-visibility var(--collapsible-motion) allow-discrete;
 }
-.collapsible[open]::details-content { grid-template-rows: 1fr; }
-@media (prefers-reduced-motion: reduce) { .collapsible::details-content { transition: none; } }
+.collapsible[open]::details-content {
+  grid-template-rows: 1fr;
+}
+@media (prefers-reduced-motion: reduce) {
+  .collapsible::details-content {
+    transition: none;
+  }
+}
 
 /* Popover: <button popovertarget="x">…</button> <div class="popover" id="x" popover>…</div>.
    The browser handles outside click, Escape and focus; no JS. Sits under
@@ -1732,7 +1966,9 @@ tbody tr:last-child td {
   border: 1px solid var(--color-border-strong);
   box-shadow: var(--shadow-2);
 }
-.popover:popover-open { animation: settle-in var(--duration-fast) var(--ease); }
+.popover:popover-open {
+  animation: settle-in var(--duration-fast) var(--ease);
+}
 @supports (position-area: bottom) {
   .popover {
     inset: auto;
@@ -1771,8 +2007,16 @@ tbody tr:last-child td {
   position: relative;
   height: 10px;
   background-color: var(--color-border);
-  -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(100% / var(--segments) - 2px), transparent 0 calc(100% / var(--segments)));
-          mask: repeating-linear-gradient(90deg, #000 0 calc(100% / var(--segments) - 2px), transparent 0 calc(100% / var(--segments)));
+  -webkit-mask: repeating-linear-gradient(
+    90deg,
+    #000 0 calc(100% / var(--segments) - 2px),
+    transparent 0 calc(100% / var(--segments))
+  );
+  mask: repeating-linear-gradient(
+    90deg,
+    #000 0 calc(100% / var(--segments) - 2px),
+    transparent 0 calc(100% / var(--segments))
+  );
 }
 .meter::before {
   content: "";
@@ -1782,7 +2026,10 @@ tbody tr:last-child td {
   background-color: var(--flag-line, var(--color-text));
   transition: width var(--duration-base) var(--ease);
 }
-.meter--compact { --segments: 5; height: 6px; }
+.meter--compact {
+  --segments: 5;
+  height: 6px;
+}
 
 /* ========================================
    SKELETON (loading placeholders)
@@ -1797,7 +2044,7 @@ tbody tr:last-child td {
 }
 
 .skeleton::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   transform: translateX(-100%);
@@ -1815,7 +2062,9 @@ tbody tr:last-child td {
 }
 
 @keyframes skeleton-shimmer {
-  to { transform: translateX(100%); }
+  to {
+    transform: translateX(100%);
+  }
 }
 
 /* ========================================
@@ -1896,15 +2145,21 @@ tbody tr:last-child td {
   text-transform: none;
   letter-spacing: 0;
 }
-[data-intensity="1"] .readout::before { display: none; }
+[data-intensity="1"] .readout::before {
+  display: none;
+}
 
 /* ========================================
    MOTION
    Snap, then settle. Pulse only for live states.
    ======================================== */
-.live::before { animation: live-pulse 1.6s var(--ease) infinite; }
+.live::before {
+  animation: live-pulse 1.6s var(--ease) infinite;
+}
 @keyframes live-pulse {
-  50% { opacity: 0.35; }
+  50% {
+    opacity: 0.35;
+  }
 }
 
 /* Enter and leave: a fade with a 4px settle (the backdrop just fades).
@@ -1912,29 +2167,75 @@ tbody tr:last-child td {
    .is-leaving (keep .is-visible on a backdrop) and take it out on the
    element's own animationend. Reduced motion makes both instant. */
 .toast,
-.modal-backdrop.is-visible .modal { animation: settle-in var(--duration-fast) var(--ease); }
+.modal-backdrop.is-visible .modal {
+  animation: settle-in var(--duration-fast) var(--ease);
+}
 .toast.is-leaving,
-.modal-backdrop.is-leaving .modal { animation: settle-out var(--duration-fast) var(--ease) forwards; }
-.modal-backdrop.is-visible { animation: fade-in var(--duration-fast) var(--ease); }
-.modal-backdrop.is-leaving { animation: fade-out var(--duration-fast) var(--ease) forwards; }
-@keyframes settle-in { from { opacity: 0; transform: translateY(4px); } }
-@keyframes settle-out { to { opacity: 0; transform: translateY(4px); } }
-@keyframes fade-in { from { opacity: 0; } }
-@keyframes fade-out { to { opacity: 0; } }
+.modal-backdrop.is-leaving .modal {
+  animation: settle-out var(--duration-fast) var(--ease) forwards;
+}
+.modal-backdrop.is-visible {
+  animation: fade-in var(--duration-fast) var(--ease);
+}
+.modal-backdrop.is-leaving {
+  animation: fade-out var(--duration-fast) var(--ease) forwards;
+}
+@keyframes settle-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes settle-out {
+  to {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
 
 /* ========================================
    UTILITIES
    ======================================== */
-.text-muted { color: var(--color-text-secondary); }
-.text-driftwood { color: var(--color-text-muted); }
-.text-green { color: var(--color-brand-fg); }
-.text-accent { color: var(--app-accent); }
-.text-small { font-size: 0.875rem; }
-.mb-2 { margin-bottom: var(--space-2); }
-.mb-4 { margin-bottom: var(--space-4); }
-.mb-6 { margin-bottom: var(--space-6); }
-.mb-8 { margin-bottom: var(--space-8); }
-.mt-4 { margin-top: var(--space-4); }
+.text-muted {
+  color: var(--color-text-secondary);
+}
+.text-driftwood {
+  color: var(--color-text-muted);
+}
+.text-green {
+  color: var(--color-brand-fg);
+}
+.text-accent {
+  color: var(--app-accent);
+}
+.text-small {
+  font-size: 0.875rem;
+}
+.mb-2 {
+  margin-bottom: var(--space-2);
+}
+.mb-4 {
+  margin-bottom: var(--space-4);
+}
+.mb-6 {
+  margin-bottom: var(--space-6);
+}
+.mb-8 {
+  margin-bottom: var(--space-8);
+}
+.mt-4 {
+  margin-top: var(--space-4);
+}
 
 .visually-hidden {
   position: absolute;
