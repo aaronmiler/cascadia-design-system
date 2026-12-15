@@ -10,27 +10,36 @@ One stylesheet. Three self-hosted fonts (Inter, Saira Condensed, JetBrains Mono)
 - **`DESIGN.md`**: the rulebook: tokens, type, components, theming an app, rules. Written for humans and coding assistants alike.
 - **`maps/`**: the demo's map textures (black, tinted by CSS).
 - **`tailwind/cascadia.css`**: optional Tailwind v4 mapping onto Cascadia's variables.
-- **`tools/`**: design-time utilities, not shipped: `maps.py` (draw a map from a motif and a seed) and `contrast.py` (check every color pair in both modes).
+- **`tools/`**: design-time utilities, not shipped (`serve.mjs` runs `yarn demo`): `maps.py` (draw a map from a motif and a seed) and `contrast.py` (check every color pair in both modes).
 - **`index.html`**: the demo, switchable by mode, identity color and map. **[View it on GitHub Pages](https://aaronmiler.github.io/cascadia-design-system/)**.
 
 ## Quick start
 
-1. Copy `cascadia.css` and `fonts/` into one served folder of the project.
-2. Load it before the app's own styles, and set the mode on `<html>`:
+1. Install from a git tag (upgrade by changing the tag):
+   ```sh
+   yarn add github:aaronmiler/cascadia-design-system#v1.0.0
+   ```
+2. Load `@aaronmiler/cascadia/cascadia.css` before the app's own styles (a bundler such as Vite resolves it and its fonts), and set the mode on `<html>`:
+   ```css
+   @import "@aaronmiler/cascadia/cascadia.css";
+   ```
    ```html
-   <html data-theme="auto">
-     <link rel="stylesheet" href="/assets/cascadia.css" />
-     <link rel="stylesheet" href="/assets/app.css" />
-   </html>
+   <html data-theme="auto"></html>
    ```
 3. In the app stylesheet, set its identity color, tint and (optionally) map: see DESIGN.md, Theming an app.
 4. Build with the classes in DESIGN.md (`.nav-bar`, `.page-head`, `.btn--primary`, `.card`, `.badge`, `.flag-*`, …).
 
 Tailwind apps: see DESIGN.md, Turning it on, for the layer setup.
 
+No build step? Copy `cascadia.css` and `fonts/` from `node_modules/@aaronmiler/cascadia/` into one served folder (keep `fonts/` beside the CSS).
+
+## Try the demo
+
+`yarn demo` serves it at http://localhost:4173/ (no dependencies; it has to be served, not opened as a file). On GitHub Pages it's the root `index.html`, unchanged.
+
 ## Distribution
 
-Copy the files; no build step. When the design system changes, copy the new versions in. Never edit an app's copy: override tokens in the app stylesheet instead.
+Versions are git tags (see CHANGELOG.md). Never edit `node_modules`: override tokens in the app stylesheet instead.
 
 ## History
 

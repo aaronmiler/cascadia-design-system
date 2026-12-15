@@ -8,7 +8,7 @@ A design system for small web apps. Pacific Northwest ground (place names, topo 
 
 Dusk and Dawn are display names, for docs and toggles. In code the values stay `dark`, `light` and `auto`.
 
-This file is the rulebook. To put an app on it, start at **Turning it on** below. The demo is `index.html`, online at https://aaronmiler.github.io/cascadia-design-system/ (to try unpushed changes, serve the folder locally with any static server).
+This file is the rulebook. To put an app on it, start at **Turning it on** below. The demo is `index.html`, online at https://aaronmiler.github.io/cascadia-design-system/ (to try unpushed changes, run `yarn demo`).
 
 ## Files
 
@@ -22,6 +22,8 @@ This file is the rulebook. To put an app on it, start at **Turning it on** below
 | `index.html`            | Live demo: every component, switchable by mode, identity color and map. Online at https://aaronmiler.github.io/cascadia-design-system/.                                                     |
 
 ## Turning it on
+
+Install with `yarn add github:aaronmiler/cascadia-design-system#<tag>`, then load the stylesheet (or, with no build step, copy `cascadia.css` and `fonts/` from `node_modules/@aaronmiler/cascadia/` into a served folder):
 
 ```html
 <html data-theme="auto">
@@ -38,8 +40,8 @@ Put `data-theme` on `<html>` before first paint (server-side, or an inline scrip
 ```css
 @layer theme, base, cascadia, components, utilities;
 @import "tailwindcss";
-@import "../cascadia/cascadia.css" layer(cascadia);
-@import "../cascadia/tailwind/cascadia.css";
+@import "@aaronmiler/cascadia/cascadia.css" layer(cascadia);
+@import "@aaronmiler/cascadia/tailwind/cascadia.css";
 ```
 
 After `theme`, so Cascadia's `:root` tokens win over Tailwind's theme variables of the same name. Before `utilities`, so the reset and component rules don't beat utility classes.
@@ -268,7 +270,7 @@ Take the tokens and fonts; skip the app shell (header, tab bar, page head).
 - Mono for ids, timestamps, counts and readouts; Saira for headings and big numbers; Inter for everything people read.
 - Run `python3 tools/contrast.py` after any color change here; it must pass.
 - Hide with the `hidden` attribute; Cascadia makes it beat any class that sets `display`. No inline `display: none`.
-- Never edit an app's copy of `cascadia.css`. Override tokens in the app stylesheet; edits don't survive the next upgrade.
+- Never edit `cascadia.css` in `node_modules` (or an app's copy). Override tokens in the app stylesheet; edits don't survive the next upgrade.
 
 ### Never
 
