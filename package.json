@@ -1,9 +1,32 @@
 {
-  "name": "cascadia-design-system",
-  "private": true,
+  "name": "@aaronmiler/cascadia",
+  "version": "1.0.0",
+  "description": "Cascadia: a design system for small web apps. One stylesheet, self-hosted fonts, Dusk and Dawn modes.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aaronmiler/cascadia-design-system.git"
+  },
+  "homepage": "https://aaronmiler.github.io/cascadia-design-system/",
+  "style": "cascadia.css",
+  "exports": {
+    ".": "./cascadia.css",
+    "./cascadia.css": "./cascadia.css",
+    "./tailwind/cascadia.css": "./tailwind/cascadia.css",
+    "./fonts/*": "./fonts/*",
+    "./DESIGN.md": "./DESIGN.md",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "cascadia.css",
+    "fonts/",
+    "tailwind/",
+    "DESIGN.md"
+  ],
   "scripts": {
-    "format": "prettier --write \"**/*.{css,html,js,json}\"",
-    "format:check": "prettier --check \"**/*.{css,html,js,json}\""
+    "demo": "node tools/serve.mjs",
+    "format": "prettier --write \"**/*.{css,html,js,mjs,json}\"",
+    "format:check": "prettier --check \"**/*.{css,html,js,mjs,json}\""
   },
   "devDependencies": {
     "prettier": "^3.9.9"

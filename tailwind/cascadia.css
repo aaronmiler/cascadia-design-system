@@ -9,8 +9,8 @@
    Usage (the app's main CSS):
      @layer theme, base, cascadia, components, utilities;
      @import "tailwindcss";
-     @import "../path/to/cascadia.css" layer(cascadia);
-     @import "../path/to/tailwind/cascadia.css";
+     @import "@aaronmiler/cascadia/cascadia.css" layer(cascadia);
+     @import "@aaronmiler/cascadia/tailwind/cascadia.css";
 
    Why the cascadia layer, and why there:
    - After theme: some names here match Cascadia variables
